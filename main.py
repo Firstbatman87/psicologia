@@ -624,10 +624,18 @@ def excluir_atendimento(sessao):
             sessao["usuario_id"], atendimento_id
         )
 
-        if excluido:
-            print("\nAtendimento excluído com sucesso!")
-        else:
+        if excluido is False:
             print("\nNão foi possível excluir o atendimento.")
+
+        elif excluido is None:
+            print("\nAtendimento excluído com sucesso!")
+
+        else:
+            print("\nAtendimento excluído com sucesso!")
+            print(
+                f"O agendamento ID {excluido} continua marcado "
+                f"como realizado e está disponível para novo registro."
+    )
 
     except PermissionError as erro:
         print(f"\nAcesso negado: {erro}")

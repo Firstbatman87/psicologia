@@ -540,17 +540,34 @@ def editar_atendimento(
 
     return cursor.rowcount > 0
 
+
 def excluir_atendimento(terapeuta_id, atendimento_id):
+    """Exclui um atendimento pertencente ao terapeuta."""
+
     with conectar() as conexao:
-        cursor = conexao.execute(
+        atendimento = conexao.execute(
+            """
+            SELECT agendamento_id
+            FROM atendimentos
+            WHERE id = ?
+            AND terapeuta_id = ?
+            """,
+            (atendimento_id, terapeuta_id)
+        ).fetchone()
+
+        if atendimento is None:
+            return False
+
+        conexao.execute(
             """
             DELETE FROM atendimentos
-            WHERE id = ? AND terapeuta_id = ?
+            WHERE id = ?
+            AND terapeuta_id = ?
             """,
             (atendimento_id, terapeuta_id)
         )
 
-        return cursor.rowcount > 0
+        return atendimento["agendamento_id"]
 
 def listar_atendimentos_paciente(usuario_id):
     """Lista as datas dos atendimentos vinculados à conta do paciente."""
