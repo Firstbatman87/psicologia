@@ -1,24 +1,115 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Funciona Mente</title>
-
+    <title>Funciona Mente | Dashboard</title>
     <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
 </head>
 <body>
 
-    <header>
-        <h1>Funciona Mente</h1>
-        <p>Gestão e acompanhamento terapêutico</p>
-    </header>
+    {% for pessoa in pessoas %}
+        <p>{{ forloop.counter }} - {{ pessoa }}</p>
+    {% empty %}
+        <p>Nenhuma pessoa cadastrada.</p>
+    {% endfor %}
 
-    <main>
-        <h2>Bem-vindo ao Funciona Mente</h2>
-        <p>Seu espaço de organização e acompanhamento terapêutico.</p>
-    </main>
+    <div class="layout">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Funciona<span>Mente</span></h2>
+                <p>Gestão terapêutica</p>
+            </div>
+
+            <nav>
+                <a href="#" class="ativo">Visão geral</a>
+                <a href="#">Pacientes</a>
+                <a href="#">Agenda</a>
+                <a href="#">Atendimentos</a>
+                <a href="#">Relatórios</a>
+                <a href="#">Configurações</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Funciona Mente</p>
+                <small>Versão inicial</small>
+            </div>
+        </aside>
+
+        <main class="conteudo">
+
+            <header class="topbar">
+                <div>
+                    <h1>Visão geral</h1>
+                    <p>Bem-vindo ao seu espaço de trabalho.</p>
+                </div>
+
+                <div class="usuario">
+                    <div class="avatar">T</div>
+                    <span>Terapeuta</span>
+                </div>
+            </header>
+
+            <section class="indicadores">
+
+                <article class="card">
+                    <p>Total de pacientes</p>
+                    <h2>24</h2>
+                    <small>Pacientes cadastrados</small>
+                </article>
+
+                <article class="card">
+                    <p>Atendimentos hoje</p>
+                    <h2>05</h2>
+                    <small>Na agenda de hoje</small>
+                </article>
+
+                <article class="card">
+                    <p>Agendamentos</p>
+                    <h2>12</h2>
+                    <small>Próximos atendimentos</small>
+                </article>
+
+            </section>
+
+            <section class="painel">
+                <div class="painel-cabecalho">
+                    <h2>Próximos atendimentos</h2>
+                    <a href="#">Ver agenda</a>
+                </div>
+
+                <div class="atendimento">
+                    <div>
+                        <strong>Paciente exemplo 1</strong>
+                        <p>Consulta individual</p>
+                    </div>
+                    <span>09:00</span>
+                </div>
+
+                <div class="atendimento">
+                    <div>
+                        <strong>Paciente exemplo 2</strong>
+                        <p>Consulta individual</p>
+                    </div>
+                    <span>10:30</span>
+                </div>
+
+                <div class="atendimento">
+                    <div>
+                        <strong>Paciente exemplo 3</strong>
+                        <p>Consulta individual</p>
+                    </div>
+                    <span>14:00</span>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
 
 </body>
 </html>
