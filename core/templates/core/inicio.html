@@ -1,115 +1,225 @@
-{% load static %}
+{% extends "core/base.html" %} 
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Funciona Mente | Dashboard</title>
-    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
-</head>
-<body>
+{% block conteudo %}
 
-    {% for pessoa in pessoas %}
-        <p>{{ forloop.counter }} - {{ pessoa }}</p>
-    {% empty %}
-        <p>Nenhuma pessoa cadastrada.</p>
-    {% endfor %}
+{% if usuario == "terapeuta" and nome%}
 
-    <div class="layout">
+<header class="topbar">
+  <div>
+    <h1>Visão geral</h1>
+    <p>Bem-vindo ao seu espaço de trabalho, {{ nome }}.</p>
+  </div>
 
-        <aside class="sidebar">
-            <div class="logo">
-                <h2>Funciona<span>Mente</span></h2>
-                <p>Gestão terapêutica</p>
-            </div>
+  <div class="usuario">
+    <div class="avatar">{{ nome|first }}</div>
+    <span>{{ nome }}</span>
+  </div>
+</header>
 
-            <nav>
-                <a href="#" class="ativo">Visão geral</a>
-                <a href="#">Pacientes</a>
-                <a href="#">Agenda</a>
-                <a href="#">Atendimentos</a>
-                <a href="#">Relatórios</a>
-                <a href="#">Configurações</a>
-            </nav>
+<section class="indicadores">
+  <article class="card">
+    <p>Total de pacientes</p>
+    <h2>24</h2>
+    <small>Pacientes cadastrados</small>
+  </article>
 
-            <div class="sidebar-footer">
-                <p>Funciona Mente</p>
-                <small>Versão inicial</small>
-            </div>
-        </aside>
+  <article class="card">
+    <p>Atendimentos hoje</p>
+    <h2>05</h2>
+    <small>Na agenda de hoje</small>
+  </article>
 
-        <main class="conteudo">
+  <article class="card">
+    <p>Agendamentos</p>
+    <h2>12</h2>
+    <small>Próximos atendimentos</small>
+  </article>
+</section>
 
-            <header class="topbar">
-                <div>
-                    <h1>Visão geral</h1>
-                    <p>Bem-vindo ao seu espaço de trabalho.</p>
-                </div>
+<section class="painel">
+  <div class="painel-cabecalho">
+    <h2>Próximos atendimentos</h2>
+    <a href="#">Ver agenda</a>
+  </div>
 
-                <div class="usuario">
-                    <div class="avatar">T</div>
-                    <span>Terapeuta</span>
-                </div>
-            </header>
-
-            <section class="indicadores">
-
-                <article class="card">
-                    <p>Total de pacientes</p>
-                    <h2>24</h2>
-                    <small>Pacientes cadastrados</small>
-                </article>
-
-                <article class="card">
-                    <p>Atendimentos hoje</p>
-                    <h2>05</h2>
-                    <small>Na agenda de hoje</small>
-                </article>
-
-                <article class="card">
-                    <p>Agendamentos</p>
-                    <h2>12</h2>
-                    <small>Próximos atendimentos</small>
-                </article>
-
-            </section>
-
-            <section class="painel">
-                <div class="painel-cabecalho">
-                    <h2>Próximos atendimentos</h2>
-                    <a href="#">Ver agenda</a>
-                </div>
-
-                <div class="atendimento">
-                    <div>
-                        <strong>Paciente exemplo 1</strong>
-                        <p>Consulta individual</p>
-                    </div>
-                    <span>09:00</span>
-                </div>
-
-                <div class="atendimento">
-                    <div>
-                        <strong>Paciente exemplo 2</strong>
-                        <p>Consulta individual</p>
-                    </div>
-                    <span>10:30</span>
-                </div>
-
-                <div class="atendimento">
-                    <div>
-                        <strong>Paciente exemplo 3</strong>
-                        <p>Consulta individual</p>
-                    </div>
-                    <span>14:00</span>
-                </div>
-
-            </section>
-
-        </main>
-
+  <div class="atendimento">
+    <div>
+      <strong>Paciente exemplo 1</strong>
+      <p>Consulta individual</p>
     </div>
+    <span>09:00</span>
+  </div>
 
-</body>
-</html>
+  <div class="atendimento">
+    <div>
+      <strong>Paciente exemplo 2</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>10:30</span>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Paciente exemplo 3</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>14:00</span>
+  </div>
+</section>
+
+{% elif usuario == "terapeuta" and nome == "" %}
+
+<header class="topbar">
+  <div>
+    <h1>Visão geral</h1>
+    <p>Bem-vindo ao seu espaço de trabalho.</p>
+  </div>
+
+  <div class="usuario">
+    <div class="avatar">V</div>
+    <span>visitante</span>
+  </div>
+</header>
+
+<section class="indicadores">
+  <article class="card">
+    <p>Total de pacientes</p>
+    <h2>24</h2>
+    <small>Pacientes cadastrados</small>
+  </article>
+
+  <article class="card">
+    <p>Atendimentos hoje</p>
+    <h2>05</h2>
+    <small>Na agenda de hoje</small>
+  </article>
+
+  <article class="card">
+    <p>Agendamentos</p>
+    <h2>12</h2>
+    <small>Próximos atendimentos</small>
+  </article>
+</section>
+
+<section class="painel">
+  <div class="painel-cabecalho">
+    <h2>Próximos atendimentos</h2>
+    <a href="#">Ver agenda</a>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Paciente exemplo 1</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>09:00</span>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Paciente exemplo 2</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>10:30</span>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Paciente exemplo 3</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>14:00</span>
+  </div>
+</section>
+
+{% elif usuario == "paciente" and nome %}
+
+<header class="topbar">
+  <div>
+    <h1>Bem-vindo(a), {{ nome }}!</h1>
+    <p>Este é o seu espaço pessoal.</p>
+  </div>
+
+  <div class="usuario">
+    <div class="avatar">{{ nome|first }}</div>
+    <span>{{ nome }}</span>
+  </div>
+</header>
+
+<section class="painel">
+  <div class="painel-cabecalho">
+    <h2>Próximos atendimentos</h2>
+    <a href="#">Ver agenda</a>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Consulta com Dr. Exemplo</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>09:00</span>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Consulta com Dra. Exemplo</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>10:30</span>
+  </div>
+</section>
+
+{% elif usuario == "paciente" and nome == "" %}
+
+<header class="topbar">
+  <div>
+    <h1>Bem-vindo(a), visitante!</h1>
+    <p>Este é o seu espaço pessoal.</p>
+  </div>
+
+  <div class="usuario">
+    <div class="avatar">V</div>
+    <span>visitante</span>
+  </div>
+</header>
+
+<section class="painel">
+  <div class="painel-cabecalho">
+    <h2>Próximos atendimentos</h2>
+    <a href="#">Ver agenda</a>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Consulta com Dr. Exemplo</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>09:00</span>
+  </div>
+
+  <div class="atendimento">
+    <div>
+      <strong>Consulta com Dra. Exemplo</strong>
+      <p>Consulta individual</p>
+    </div>
+    <span>10:30</span>
+  </div>
+</section>
+
+{% else %}
+
+<header class="topbar">
+  <div>
+    <h1>Bem-vindo(a), visitante!</h1>
+    <p>Este é o seu espaço pessoal.</p>
+  </div>
+
+  <div class="usuario">
+    <div class="avatar">V</div>
+    <span>visitante</span>
+  </div>
+</header>
+
+{% endif %} 
+
+{% endblock %}

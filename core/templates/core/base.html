@@ -1,0 +1,46 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funciona Mente</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Funciona<span>Mente</span></h2>
+                <p>Gestão terapêutica</p>
+            </div>
+
+            <nav>
+                <a href="#" class="ativo">Visão geral</a>
+                <a href="#">Pacientes</a>
+                <a href="#">Agenda</a>
+                <a href="#">Atendimentos</a>
+                <a href="#">Relatórios</a>
+                <a href="#">Configurações</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Funciona Mente</p>
+                <small>Versão inicial</small>
+            </div>
+        </aside>
+
+        <main class="conteudo">
+
+            {% block conteudo %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</body>
+</html>
