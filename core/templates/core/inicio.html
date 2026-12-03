@@ -67,7 +67,7 @@
   </div>
 </section>
 
-{% elif usuario == "terapeuta" and nome == "" %}
+{% elif usuario == "terapeuta" and not nome %}
 
 <header class="topbar">
   <div>
@@ -77,7 +77,7 @@
 
   <div class="usuario">
     <div class="avatar">V</div>
-    <span>visitante</span>
+    <span>Visitante</span>
   </div>
 </header>
 
@@ -169,17 +169,17 @@
   </div>
 </section>
 
-{% elif usuario == "paciente" and nome == "" %}
+{% elif usuario == "paciente" and not nome %}
 
 <header class="topbar">
   <div>
-    <h1>Bem-vindo(a), visitante!</h1>
+    <h1>Bem-vindo(a), Visitante!</h1>
     <p>Este é o seu espaço pessoal.</p>
   </div>
 
   <div class="usuario">
     <div class="avatar">V</div>
-    <span>visitante</span>
+    <span>Visitante</span>
   </div>
 </header>
 
@@ -210,13 +210,13 @@
 
 <header class="topbar">
   <div>
-    <h1>Bem-vindo(a), visitante!</h1>
+    <h1>Bem-vindo(a), Visitante!</h1>
     <p>Este é o seu espaço pessoal.</p>
   </div>
 
   <div class="usuario">
     <div class="avatar">V</div>
-    <span>visitante</span>
+    <span>Visitante</span>
   </div>
 </header>
 
