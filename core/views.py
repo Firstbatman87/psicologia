@@ -1,24 +1,14 @@
 from django.shortcuts import redirect, render
 from .models import Paciente
+from django.contrib import messages
 
 def inicio(request):
-    paciente = Paciente.objects.filter(id=7)
+    paciente = Paciente.objects.filter(id=2)
     
     return render(request, "core/inicio.html", {"pessoa": paciente})
 
 def pacientes(request):
-    if request.method == "POST":
-        nome = request.POST["nome"]
-        idade = request.POST["idade"]
-        email = request.POST["email"]
-        telefone = request.POST["telefone"]
-        
-        Paciente.objects.create(
-            nome=nome,
-            idade=idade,
-            email=email,
-            telefone=telefone
-        )
+    
         
     pacientes = Paciente.objects.all()
     
@@ -28,13 +18,58 @@ def editar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
     if request.method == "POST":
-        paciente.nome = request.POST["nome"]
-        paciente.idade = request.POST["idade"]
-        paciente.email = request.POST["email"]
-        paciente.telefone = request.POST["telefone"]
+        nome = request.POST["nome"].strip()
+        idade = request.POST["idade"]
+        email = request.POST["email"]
+        telefone = request.POST["telefone"]
+        
+        if not nome:
+            messages.error(request, "O campo nome é obrigatório.")
+            return redirect("pacientes")
+        
+        if not idade.isdigit() or int(idade) <= 0:
+            messages.error(request, "O campo idade deve ser um número positivo.")
+            return redirect("pacientes")
         
         paciente.save()
         
         return redirect("pacientes")
     
     return render(request, "core/editar_paciente.html", {"paciente": paciente})
+
+def deletar_paciente(request, id):
+    paciente = Paciente.objects.get(id=id)
+    
+    if request.method == "POST":
+        paciente = Paciente.objects.get(id=id)
+        paciente.delete()
+        
+        return redirect("pacientes")
+    
+    return render(request, "core/confirmar_exclusao.html", {"paciente": paciente})
+
+def cadastrar(request):
+    if request.method == "POST":
+        nome = request.POST["nome"].strip()
+        idade = request.POST["idade"]
+        email = request.POST["email"]
+        telefone = request.POST["telefone"]
+        
+        if not nome:
+            messages.error(request, "O campo nome é obrigatório.")
+            return redirect("cadastrar")
+        
+        if not idade.isdigit() or int(idade) <= 0:
+            messages.error(request, "O campo idade deve ser um número positivo.")
+            return redirect("cadastrar")
+        
+        if not email:
+            messages.error(request, "O campo email é obrigatório.")
+            return redirect("cadastrar")
+        
+        paciente = Paciente(nome=nome, idade=idade, email=email, telefone=telefone)
+        paciente.save()
+        
+        return redirect("pacientes")
+    
+    return render(request, "core/cadastrar.html")

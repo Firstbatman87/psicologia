@@ -13,6 +13,7 @@
                 <th>Idade</th>
                 <th>Email</th>
                 <th>Número</th>
+                <th colspan="2">Ações</th>
             </tr>
         </thead>
         <tbody>
@@ -22,31 +23,18 @@
                 <td>{{ paciente.idade }}</td>
                 <td>{{ paciente.email }}</td>
                 <td>{{ paciente.telefone }}</td>
+                <td><a href="{% url "editar_paciente" id=paciente.id %}">Editar</a></td>
+                <td><a href="{% url 'deletar_paciente' id=paciente.id %}">Deletar</a></td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4">Nenhum paciente cadastrado.</td>
+                <td colspan="6">Nenhum paciente cadastrado.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 
-    <form method="POST">
-        {% csrf_token %}
+    <a href="{% url "cadastrar" %}">Cadastrar Paciente</a>
 
-        <label>Nome:</label>
-        <input type="text" name="nome">
-
-        <label>Idade:</label>
-        <input type="number" name="idade">
-
-        <label>E-mail:</label>
-        <input type="email" name="email">
-
-        <label>Telefone:</label>
-        <input type="text" name="telefone">
-
-        <button type="submit">Cadastrar paciente</button>
-    </form>
 
 {% endblock %}

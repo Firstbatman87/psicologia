@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+    <h1>Cadastrar paciente</h1>
+
+    <p>Preencha os campos abaixo para cadastrar um novo paciente.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+<form method="POST">
+        {% csrf_token %}
+
+        <label>Nome:</label>
+        <input type="text" name="nome">
+
+        <label>Idade:</label>
+        <input type="number" name="idade">
+
+        <label>E-mail:</label>
+        <input type="email" name="email">
+
+        <label>Telefone:</label>
+        <input type="text" name="telefone">
+
+        <button type="submit">Cadastrar paciente</button>
+    </form>
+
+{% endblock %}

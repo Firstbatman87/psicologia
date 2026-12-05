@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+    <h1>Excluir paciente</h1>
+
+    <p>
+        Tem certeza de que deseja excluir
+        {{ paciente.nome }}?
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">Sim, excluir</button>
+    </form>
+
+    <a href="{% url 'pacientes' %}">Cancelar</a>
+
+{% endblock %}
