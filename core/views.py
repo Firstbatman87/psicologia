@@ -1,5 +1,4 @@
 import email
-
 from django.shortcuts import redirect, render
 from .models import Paciente
 from django.contrib import messages
@@ -14,24 +13,41 @@ def pacientes(request):
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
 
+def procurar(request):
+    if request.method == "POST":
+        termo = request.POST["search"].strip()
+        
+        if not termo:
+            messages.error(request, "O campo de pesquisa não pode estar vazio.")
+            return redirect("pacientes")
+        
+        pacientes = Paciente.objects.filter(nome__icontains=termo)
+        
+        if not pacientes.exists():
+            messages.info(request, "Nenhum paciente encontrado com o termo pesquisado.")
+        
+        return render(request, "core/pacientes.html", {"pacientes": pacientes, "termo": termo})
+    
+    return redirect("pacientes")
+
 def editar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
     if request.method == "POST":
-        nome = request.POST["nome"].strip()
-        idade = request.POST["idade"]
-        email = request.POST["email"]
-        telefone = request.POST["telefone"]
+        paciente.nome = request.POST["nome"].strip()
+        paciente.idade = request.POST["idade"]
+        paciente.email = request.POST["email"]
+        paciente.telefone = request.POST["telefone"]
         
-        if not nome:
+        if not paciente.nome:
             messages.error(request, "O campo nome é obrigatório.")
             return redirect("editar_paciente", id=id)
         
-        if not idade.isdigit() or int(idade) <= 0:
+        if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
             return redirect("editar_paciente", id=id)
         
-        if not email:
+        if not paciente.email:
             messages.error(request, "O campo email é obrigatório.")
             return redirect("editar_paciente", id=id)
         
