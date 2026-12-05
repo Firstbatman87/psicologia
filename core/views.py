@@ -61,32 +61,24 @@ def cadastrar(request):
         paciente.email = request.POST["email"]
         paciente.telefone = request.POST["telefone"]
         
+        dados = {
+            "nome": paciente.nome,
+            "idade": paciente.idade,
+            "email": paciente.email,
+            "telefone": paciente.telefone
+        }
+        
         if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
-            return render(request, "core/cadastrar.html", {
-                "nome": paciente.nome,
-                "idade": paciente.idade,
-                "email": paciente.email,
-                "telefone": paciente.telefone
-            })
+            return render(request, "core/cadastrar.html", dados)
         
         if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return render(request, "core/cadastrar.html", {
-                "nome": paciente.nome,
-                "idade": paciente.idade,
-                "email": paciente.email,
-                "telefone": paciente.telefone
-            })
+            return render(request, "core/cadastrar.html", dados)
         
         if not paciente.email:
             messages.error(request, "O campo email é obrigatório.")
-            return render(request, "core/cadastrar.html", {
-                "nome": paciente.nome,
-                "idade": paciente.idade,
-                "email": paciente.email,
-                "telefone": paciente.telefone
-            })
+            return render(request, "core/cadastrar.html", dados)
         
         paciente.save()
         
