@@ -1,3 +1,5 @@
+import email
+
 from django.shortcuts import redirect, render
 from .models import Paciente
 from django.contrib import messages
@@ -51,25 +53,41 @@ def deletar_paciente(request, id):
     return render(request, "core/confirmar_exclusao.html", {"paciente": paciente})
 
 def cadastrar(request):
+    paciente = Paciente()
+    
     if request.method == "POST":
-        nome = request.POST["nome"].strip()
-        idade = request.POST["idade"]
-        email = request.POST["email"]
-        telefone = request.POST["telefone"]
+        paciente.nome = request.POST["nome"].strip()
+        paciente.idade = request.POST["idade"]
+        paciente.email = request.POST["email"]
+        paciente.telefone = request.POST["telefone"]
         
-        if not nome or nome.isnumeric():
+        if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
-            return redirect("cadastrar")
+            return render(request, "core/cadastrar.html", {
+                "nome": paciente.nome,
+                "idade": paciente.idade,
+                "email": paciente.email,
+                "telefone": paciente.telefone
+            })
         
-        if not idade.isdigit() or int(idade) <= 0:
+        if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return redirect("cadastrar")
+            return render(request, "core/cadastrar.html", {
+                "nome": paciente.nome,
+                "idade": paciente.idade,
+                "email": paciente.email,
+                "telefone": paciente.telefone
+            })
         
-        if not email:
+        if not paciente.email:
             messages.error(request, "O campo email é obrigatório.")
-            return redirect("cadastrar")
+            return render(request, "core/cadastrar.html", {
+                "nome": paciente.nome,
+                "idade": paciente.idade,
+                "email": paciente.email,
+                "telefone": paciente.telefone
+            })
         
-        paciente = Paciente(nome=nome, idade=idade, email=email, telefone=telefone)
         paciente.save()
         
         return redirect("pacientes")
