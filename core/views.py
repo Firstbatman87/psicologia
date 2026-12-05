@@ -8,8 +8,6 @@ def inicio(request):
     return render(request, "core/inicio.html", {"pessoa": paciente})
 
 def pacientes(request):
-    
-        
     pacientes = Paciente.objects.all()
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
@@ -29,6 +27,10 @@ def editar_paciente(request, id):
         
         if not idade.isdigit() or int(idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
+            return redirect("pacientes")
+        
+        if not email:
+            messages.error(request, "O campo email é obrigatório.")
             return redirect("pacientes")
         
         paciente.save()
