@@ -18,7 +18,7 @@
         <tbody>
             {% for paciente in pacientes %}
             <tr>
-                <td>{{ paciente.nome|capfirst }}</td>
+                <td>{{ paciente.nome|title }}</td>
                 <td>{{ paciente.idade }}</td>
                 <td>{{ paciente.email }}</td>
                 <td>{{ paciente.telefone }}</td>

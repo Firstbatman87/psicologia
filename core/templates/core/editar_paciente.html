@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+    <h1>Editar paciente</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Nome:</label>
+        <input type="text" name="nome" value="{{ paciente.nome }}">
+
+        <label>Idade:</label>
+        <input type="number" name="idade" value="{{ paciente.idade }}">
+
+        <label>E-mail:</label>
+        <input type="email" name="email" value="{{ paciente.email }}">
+
+        <label>Telefone:</label>
+        <input type="text" name="telefone" value="{{ paciente.telefone }}">
+
+        <button type="submit">Salvar alterações</button>
+    </form>
+
+{% endblock %}

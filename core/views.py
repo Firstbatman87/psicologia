@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from .models import Paciente
 
 def inicio(request):
@@ -23,3 +23,18 @@ def pacientes(request):
     pacientes = Paciente.objects.all()
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
+
+def editar_paciente(request, id):
+    paciente = Paciente.objects.get(id=id)
+    
+    if request.method == "POST":
+        paciente.nome = request.POST["nome"]
+        paciente.idade = request.POST["idade"]
+        paciente.email = request.POST["email"]
+        paciente.telefone = request.POST["telefone"]
+        
+        paciente.save()
+        
+        return redirect("pacientes")
+    
+    return render(request, "core/editar_paciente.html", {"paciente": paciente})
