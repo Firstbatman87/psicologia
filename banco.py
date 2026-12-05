@@ -1,7 +1,7 @@
 import os
 import sqlite3
 import sys
-import utilidades
+import utilidades as utilidades
 from datetime import datetime, timedelta
 
 def pasta_do_programa():
@@ -223,7 +223,7 @@ with conectar() as conexao:
 def criar_conta(usuario):
     """Armazena uma nova conta no banco de dados."""
 
-    import seguranca
+    import seguranca as seguranca
 
     nome, email, senha, tipo = usuario
 

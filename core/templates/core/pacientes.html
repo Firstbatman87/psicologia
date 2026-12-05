@@ -11,20 +11,42 @@
             <tr>
                 <th>Nome</th>
                 <th>Idade</th>
+                <th>Email</th>
+                <th>Número</th>
             </tr>
         </thead>
         <tbody>
             {% for paciente in pacientes %}
             <tr>
-                <td>{{ paciente.nome }}</td>
+                <td>{{ paciente.nome|capfirst }}</td>
                 <td>{{ paciente.idade }}</td>
+                <td>{{ paciente.email }}</td>
+                <td>{{ paciente.telefone }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="2">Nenhum paciente cadastrado.</td>
+                <td colspan="4">Nenhum paciente cadastrado.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Nome:</label>
+        <input type="text" name="nome">
+
+        <label>Idade:</label>
+        <input type="number" name="idade">
+
+        <label>E-mail:</label>
+        <input type="email" name="email">
+
+        <label>Telefone:</label>
+        <input type="text" name="telefone">
+
+        <button type="submit">Cadastrar paciente</button>
+    </form>
 
 {% endblock %}

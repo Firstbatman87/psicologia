@@ -2,17 +2,17 @@
 
 {% block conteudo %}
 
-{% if usuario == "terapeuta" and nome%}
+{% if pessoa.nome %}
 
 <header class="topbar">
   <div>
     <h1>Visão geral</h1>
-    <p>Bem-vindo ao seu espaço de trabalho, {{ nome }}.</p>
+    <p>Bem-vindo ao seu espaço de trabalho, {{ pessoa.nome|capfirst }}.</p>
   </div>
 
   <div class="usuario">
-    <div class="avatar">{{ nome|first }}</div>
-    <span>{{ nome }}</span>
+    <div class="avatar">{{ pessoa.nome|first }}</div>
+    <span>{{ pessoa.nome }}</span>
   </div>
 </header>
 
@@ -67,7 +67,7 @@
   </div>
 </section>
 
-{% elif usuario == "terapeuta" and not nome %}
+{% elif not pessoa.nome %}
 
 <header class="topbar">
   <div>
@@ -132,11 +132,11 @@
   </div>
 </section>
 
-{% elif usuario == "paciente" and nome %}
+{% elif pessoa.nome %}
 
 <header class="topbar">
   <div>
-    <h1>Bem-vindo(a), {{ nome }}!</h1>
+    <h1>Bem-vindo(a), {{ pessoa.nome|capfirst }}!</h1>
     <p>Este é o seu espaço pessoal.</p>
   </div>
 
@@ -169,7 +169,7 @@
   </div>
 </section>
 
-{% elif usuario == "paciente" and not nome %}
+{% elif not pessoa.nome %}
 
 <header class="topbar">
   <div>

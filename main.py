@@ -1,6 +1,6 @@
 import banco
-import utilidades
-import seguranca
+import utilidades as utilidades
+import seguranca as seguranca
 import permissoes
 from datetime import datetime, timedelta
 
