@@ -19,6 +19,12 @@
         <label>Telefone:</label>
         <input type="text" name="telefone" value="{{ paciente.telefone }}">
 
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
         <button type="submit">Salvar alterações</button>
     </form>
 

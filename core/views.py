@@ -23,15 +23,15 @@ def editar_paciente(request, id):
         
         if not nome:
             messages.error(request, "O campo nome é obrigatório.")
-            return redirect("pacientes")
+            return redirect("editar_paciente", id=id)
         
         if not idade.isdigit() or int(idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return redirect("pacientes")
+            return redirect("editar_paciente", id=id)
         
         if not email:
             messages.error(request, "O campo email é obrigatório.")
-            return redirect("pacientes")
+            return redirect("editar_paciente", id=id)
         
         paciente.save()
         
@@ -57,7 +57,7 @@ def cadastrar(request):
         email = request.POST["email"]
         telefone = request.POST["telefone"]
         
-        if not nome:
+        if not nome or nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
             return redirect("cadastrar")
         

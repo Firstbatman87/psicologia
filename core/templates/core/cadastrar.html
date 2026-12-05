@@ -2,15 +2,11 @@
 
 {% block conteudo %}
 
+    <a href="{% url "pacientes" %}">Voltar</a>
+
     <h1>Cadastrar paciente</h1>
 
     <p>Preencha os campos abaixo para cadastrar um novo paciente.</p>
-
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
 
 <form method="POST">
         {% csrf_token %}
@@ -26,6 +22,12 @@
 
         <label>Telefone:</label>
         <input type="text" name="telefone">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
 
         <button type="submit">Cadastrar paciente</button>
     </form>
