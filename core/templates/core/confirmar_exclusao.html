@@ -12,7 +12,7 @@
     <form method="POST">
         {% csrf_token %}
 
-        <button type="submit">Sim, excluir</button>
+        <button type="submit">Sim, excluir {{ paciente.nome }}</button>
     </form>
 
     <a href="{% url 'pacientes' %}">Cancelar</a>
