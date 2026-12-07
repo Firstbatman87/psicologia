@@ -16,7 +16,7 @@ def pacientes(request):
 
 def procurar(request):
     if request.method == "GET":
-        termo = request.GET["search"].strip()
+        termo = request.GET.get("search", "").strip()
         
         if not termo:
             messages.error(request, "O campo de pesquisa não pode estar vazio.")
@@ -64,7 +64,6 @@ def deletar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
     if request.method == "POST":
-        paciente = Paciente.objects.get(id=id)
         paciente.delete()
         
         return redirect("pacientes")
@@ -99,7 +98,7 @@ def cadastrar(request):
             validate_email(paciente.email)
         except ValidationError:
             messages.error(request, "O campo email deve ser um endereço de email válido.")
-            return redirect("editar_paciente", id=id)
+            return redirect("core/cadastrar.html", dados)
         
         paciente.save()
         
