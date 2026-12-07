@@ -1,4 +1,5 @@
-import email
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 from .models import Paciente
 from django.contrib import messages
@@ -14,8 +15,8 @@ def pacientes(request):
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
 
 def procurar(request):
-    if request.method == "POST":
-        termo = request.POST["search"].strip()
+    if request.method == "GET":
+        termo = request.GET["search"].strip()
         
         if not termo:
             messages.error(request, "O campo de pesquisa não pode estar vazio.")
@@ -39,7 +40,7 @@ def editar_paciente(request, id):
         paciente.email = request.POST["email"]
         paciente.telefone = request.POST["telefone"]
         
-        if not paciente.nome:
+        if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
             return redirect("editar_paciente", id=id)
         
@@ -47,8 +48,10 @@ def editar_paciente(request, id):
             messages.error(request, "O campo idade deve ser um número positivo.")
             return redirect("editar_paciente", id=id)
         
-        if not paciente.email:
-            messages.error(request, "O campo email é obrigatório.")
+        try:
+            validate_email(paciente.email)
+        except ValidationError:
+            messages.error(request, "O campo email deve ser um endereço de email válido.")
             return redirect("editar_paciente", id=id)
         
         paciente.save()
@@ -92,9 +95,11 @@ def cadastrar(request):
             messages.error(request, "O campo idade deve ser um número positivo.")
             return render(request, "core/cadastrar.html", dados)
         
-        if not paciente.email:
-            messages.error(request, "O campo email é obrigatório.")
-            return render(request, "core/cadastrar.html", dados)
+        try:
+            validate_email(paciente.email)
+        except ValidationError:
+            messages.error(request, "O campo email deve ser um endereço de email válido.")
+            return redirect("editar_paciente", id=id)
         
         paciente.save()
         
