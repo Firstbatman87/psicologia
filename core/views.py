@@ -98,7 +98,7 @@ def cadastrar(request):
             validate_email(paciente.email)
         except ValidationError:
             messages.error(request, "O campo email deve ser um endereço de email válido.")
-            return redirect("core/cadastrar.html", dados)
+            return render(request, "core/cadastrar.html", dados)
         
         paciente.save()
         
