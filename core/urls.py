@@ -6,6 +6,7 @@ urlpatterns = [
     path("pacientes/", views.pacientes, name="pacientes"),
     path("pacientes/editar/<int:id>/", views.editar_paciente, name="editar_paciente"),
     path("pacientes/deletar/<int:id>/", views.deletar_paciente, name="deletar_paciente"),
-    path("pacientes/cadastrar/", views.cadastrar, name="cadastrar"),
+    path("pacientes/cadastrar/", views.cadastrar_paciente, name="cadastrar_paciente"),
     path("pacientes/procurar/", views.procurar, name="procurar"),
+    path("cadastrar/terapeuta/", views.cadastrar_terapeuta, name="cadastrar_terapeuta")
 ]
