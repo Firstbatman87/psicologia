@@ -1,0 +1,9 @@
+# comentário
+
+.env
+senhas.txt
+node_modules
+*.log
+DS_Store
+db.sqlite3
+funciona_mente.db

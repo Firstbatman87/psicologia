@@ -2,6 +2,8 @@
 
 {% block conteudo %}
 
+    <a href="{% url "pacientes" %}">Voltar</a>
+
     <h1>Cadastrar paciente</h1>
 
     <p>Preencha os campos abaixo para cadastrar um novo paciente.</p>
@@ -10,16 +12,22 @@
         {% csrf_token %}
 
         <label>Nome:</label>
-        <input type="text" name="nome">
+        <input type="text" name="nome" value="{{ nome }}">
 
         <label>Idade:</label>
-        <input type="number" name="idade">
+        <input type="number" name="idade" value="{{ idade }}">
 
         <label>E-mail:</label>
-        <input type="email" name="email">
+        <input type="email" name="email" value="{{ email }}">
 
         <label>Telefone:</label>
-        <input type="text" name="telefone">
+        <input type="text" name="telefone" value="{{ telefone }}">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
 
         {% if messages %}
             {% for message in messages %}

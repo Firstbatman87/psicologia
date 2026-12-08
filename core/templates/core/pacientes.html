@@ -4,7 +4,29 @@
 
     <h1>Meus pacientes</h1>
     <p>Esta é a página de pacientes do Funciona Mente.</p>
-    
+
+    <form method="get" action="{% url 'procurar' %}">
+        {% csrf_token %}
+
+        <label for="search">Pesquisar paciente:</label>
+        <input type="text" id="search" name="search" value="{{ termo|default:"" }}" placeholder="Digite o nome do paciente">
+        <button type="submit">Pesquisar</button>
+        
+        {% if termo %}
+            <a href="{% url 'pacientes' %}">Limpar busca</a>
+        {% endif %}
+    </form>
+
+    {% if termo %}
+        <p>Resultados para "{{ termo }}":</p>
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
     <table>
         <thead>
             <tr>

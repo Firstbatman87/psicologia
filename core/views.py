@@ -1,8 +1,9 @@
-import email
-
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 from .models import Paciente
 from django.contrib import messages
+from django.db.models import Q
 
 def inicio(request):
     paciente = Paciente.objects.filter(id=2)
@@ -14,6 +15,23 @@ def pacientes(request):
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
 
+def procurar(request):
+    if request.method == "GET":
+        termo = request.GET.get("search", "").strip()
+        
+        if not termo:
+            messages.error(request, "O campo de pesquisa não pode estar vazio.")
+            return redirect("pacientes")
+        
+        pacientes = Paciente.objects.filter(Q(nome__icontains=termo) | Q(email__icontains=termo) | Q(telefone__icontains=termo))
+        
+        if not pacientes.exists():
+            messages.info(request, "Nenhum paciente encontrado com o termo pesquisado.")
+        
+        return render(request, "core/pacientes.html", {"pacientes": pacientes, "termo": termo})
+    
+    return redirect("pacientes")
+
 def editar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
@@ -22,18 +40,28 @@ def editar_paciente(request, id):
         paciente.idade = request.POST["idade"]
         paciente.email = request.POST["email"]
         paciente.telefone = request.POST["telefone"]
+    
+        dados = {
+            "paciente": paciente,
+            "nome": paciente.nome,
+            "idade": paciente.idade,
+            "email": paciente.email,
+            "telefone": paciente.telefone
+        }
         
-        if not paciente.nome:
+        if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
-            return redirect("editar_paciente", id=id)
+            return render(request, "core/editar_paciente.html", dados)
         
         if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return redirect("editar_paciente", id=id)
+            return render(request, "core/editar_paciente.html", dados)
         
-        if not paciente.email:
-            messages.error(request, "O campo email é obrigatório.")
-            return redirect("editar_paciente", id=id)
+        try:
+            validate_email(paciente.email)
+        except ValidationError:
+            messages.error(request, "O campo email deve ser um endereço de email válido.")
+            return render(request, "core/editar_paciente.html", dados)
         
         paciente.save()
         
@@ -45,7 +73,6 @@ def deletar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
     if request.method == "POST":
-        paciente = Paciente.objects.get(id=id)
         paciente.delete()
         
         return redirect("pacientes")
@@ -53,25 +80,35 @@ def deletar_paciente(request, id):
     return render(request, "core/confirmar_exclusao.html", {"paciente": paciente})
 
 def cadastrar(request):
+    paciente = Paciente()
+    
     if request.method == "POST":
-        nome = request.POST["nome"].strip()
-        idade = request.POST["idade"]
-        email = request.POST["email"]
-        telefone = request.POST["telefone"]
+        paciente.nome = request.POST["nome"].strip()
+        paciente.idade = request.POST["idade"]
+        paciente.email = request.POST["email"]
+        paciente.telefone = request.POST["telefone"]
         
-        if not nome:
+        dados = {
+            "nome": paciente.nome,
+            "idade": paciente.idade,
+            "email": paciente.email,
+            "telefone": paciente.telefone
+        }
+        
+        if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
-            return redirect("cadastrar")
+            return render(request, "core/cadastrar.html", dados)
         
-        if not idade.isdigit() or int(idade) <= 0:
+        if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return redirect("cadastrar")
+            return render(request, "core/cadastrar.html", dados)
         
-        if not email:
-            messages.error(request, "O campo email é obrigatório.")
-            return redirect("cadastrar")
+        try:
+            validate_email(paciente.email)
+        except ValidationError:
+            messages.error(request, "O campo email deve ser um endereço de email válido.")
+            return render(request, "core/cadastrar.html", dados)
         
-        paciente = Paciente(nome=nome, idade=idade, email=email, telefone=telefone)
         paciente.save()
         
         return redirect("pacientes")
