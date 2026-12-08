@@ -8,16 +8,16 @@
         {% csrf_token %}
 
         <label>Nome:</label>
-        <input type="text" name="nome" value="{{ paciente.nome }}">
+        <input type="text" name="nome" value="{{ nome }}">
 
         <label>Idade:</label>
-        <input type="number" name="idade" value="{{ paciente.idade }}">
+        <input type="number" name="idade" value="{{ idade }}">
 
         <label>E-mail:</label>
-        <input type="email" name="email" value="{{ paciente.email }}">
+        <input type="email" name="email" value="{{ email }}">
 
         <label>Telefone:</label>
-        <input type="text" name="telefone" value="{{ paciente.telefone }}">
+        <input type="text" name="telefone" value="{{ telefone }}">
 
         {% if messages %}
             {% for message in messages %}

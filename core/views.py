@@ -39,20 +39,28 @@ def editar_paciente(request, id):
         paciente.idade = request.POST["idade"]
         paciente.email = request.POST["email"]
         paciente.telefone = request.POST["telefone"]
+    
+        dados = {
+            "paciente": paciente,
+            "nome": paciente.nome,
+            "idade": paciente.idade,
+            "email": paciente.email,
+            "telefone": paciente.telefone
+        }
         
         if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
-            return redirect("editar_paciente", id=id)
+            return render(request, "core/editar_paciente.html", dados)
         
         if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return redirect("editar_paciente", id=id)
+            return render(request, "core/editar_paciente.html", dados)
         
         try:
             validate_email(paciente.email)
         except ValidationError:
             messages.error(request, "O campo email deve ser um endereço de email válido.")
-            return redirect("editar_paciente", id=id)
+            return render(request, "core/editar_paciente.html", dados)
         
         paciente.save()
         
