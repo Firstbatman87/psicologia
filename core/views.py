@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 from .models import Paciente
 from django.contrib import messages
+from django.db.models import Q
 
 def inicio(request):
     paciente = Paciente.objects.filter(id=2)
@@ -22,7 +23,7 @@ def procurar(request):
             messages.error(request, "O campo de pesquisa não pode estar vazio.")
             return redirect("pacientes")
         
-        pacientes = Paciente.objects.filter(nome__icontains=termo)
+        pacientes = Paciente.objects.filter(Q(nome__icontains=termo) | Q(email__icontains=termo) | Q(telefone__icontains=termo))
         
         if not pacientes.exists():
             messages.info(request, "Nenhum paciente encontrado com o termo pesquisado.")
