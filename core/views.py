@@ -41,6 +41,36 @@ def cadastrar_terapeuta(request):
         if User.objects.filter(email_iexact=email).exists():
             messages.error(request, "Este e-mail já está cadastrado.")
             return render(request, "core/cadastrar_terapeuta.html")
+        
+        try:
+            validate_password(senha)
+        except ValidationError as erros:
+            for erro in erros:
+                messages.error(request, erro)
+            return render(request, "core/cadastrar_terapeuta.html")
+        
+        try:
+            with transaction.atomic():
+                usuario = User.objects.create_user(
+                    username=nome,
+                    email=email,
+                    password=senha,
+                    first_name=nome
+                )
+                
+                Terapeuta.objects.create(
+                    usuario=usuario,
+                    nome=nome
+                )
+                
+        except IntegrityError:
+            messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
+            return render(request, "core/cadastrar_terapeuta.html")
+        
+        messages.success(request, "Conta de terapeuta criada com sucesso!")
+        return redirect("login")
+    
+    return render(request, "core/cadastrar_terapeuta.html")
 
 def inicio(request):
     paciente = Paciente.objects.filter(id=2)
