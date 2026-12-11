@@ -11,16 +11,14 @@ from .models import Paciente, Terapeuta
 
 def cadastrar_terapeuta(request):
     if request.method == "POST":
-        nome = request.POST.get("nome").strip()
-        email = request.POST.get("email").strip().lower()
-        senha = request.POST.get("senha")
+        nome = (request.POST.get("nome") or "").strip()
+        email = (request.POST.get("email") or "").strip().lower()
+        senha = request.POST.get("senha") or ""
         confirmar_senha = request.POST.get("confirmar_senha")
         
         dados = {
             "nome": nome,
-            "email": email,
-            "senha": senha,
-            "confirmar_senha": confirmar_senha
+            "email": email
         }
         
         if not nome:
@@ -33,33 +31,33 @@ def cadastrar_terapeuta(request):
 
         if not senha or not confirmar_senha:
             messages.error(request, "Preencha os dois campos de senha.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastrar_terapeuta.html")
 
         if senha != confirmar_senha:
             messages.error(request, "As senhas não coincidem.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastrar_terapeuta.html")
         
         try:
             validate_email(email)
         except ValidationError:
             messages.error(request, "Informe um e-mail válido.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
             
-        if User.objects.filter(email_iexact=email).exists():
+        if User.objects.filter(email__iexact=email).exists():
             messages.error(request, "Este e-mail já está cadastrado.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
         
         try:
             validate_password(senha)
         except ValidationError as erros:
             for erro in erros:
                 messages.error(request, erro)
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
         
         try:
             with transaction.atomic():
                 usuario = User.objects.create_user(
-                    username=nome,
+                    username=email,
                     email=email,
                     password=senha,
                     first_name=nome
@@ -72,10 +70,10 @@ def cadastrar_terapeuta(request):
                 
         except IntegrityError:
             messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
         
         messages.success(request, "Conta de terapeuta criada com sucesso!")
-        return redirect("login")
+        return redirect("inicio")
     
     return render(request, "core/cadastrar_terapeuta.html")
 
