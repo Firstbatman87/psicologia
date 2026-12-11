@@ -30,7 +30,8 @@ class Terapeuta(models.Model):
     
 class Vinculo(models.Model):
     terapeuta = models.ForeignKey(
-        Terapeuta, on_delete=models.CASCADE, 
+        Terapeuta, 
+        on_delete=models.CASCADE, 
         related_name="vinculos"
     )
     

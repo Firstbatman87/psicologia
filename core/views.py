@@ -11,32 +11,39 @@ from .models import Paciente, Terapeuta
 
 def cadastrar_terapeuta(request):
     if request.method == "POST":
-        nome = request.POST.get("nome", "").strip()
-        email = request.POST.get("email", "").strip().lower()
-        senha = request.POST.get("senha", "")
-        confirmar_senha = request.POST.get("confirmar_senha", "")
+        nome = request.POST.get("nome").strip()
+        email = request.POST.get("email").strip().lower()
+        senha = request.POST.get("senha")
+        confirmar_senha = request.POST.get("confirmar_senha")
+        
+        dados = {
+            "nome": nome,
+            "email": email,
+            "senha": senha,
+            "confirmar_senha": confirmar_senha
+        }
         
         if not nome:
             messages.error(request, "O nome é obrigatório.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
 
         if not email:
             messages.error(request, "O e-mail é obrigatório.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
 
         if not senha or not confirmar_senha:
             messages.error(request, "Preencha os dois campos de senha.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
 
         if senha != confirmar_senha:
             messages.error(request, "As senhas não coincidem.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
         
         try:
             validate_email(email)
         except ValidationError:
             messages.error(request, "Informe um e-mail válido.")
-            render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html")
             
         if User.objects.filter(email_iexact=email).exists():
             messages.error(request, "Este e-mail já está cadastrado.")
@@ -84,7 +91,7 @@ def pacientes(request):
 
 def procurar(request):
     if request.method == "GET":
-        termo = request.GET.get("search", "").strip()
+        termo = request.GET.get("search").strip()
         
         if not termo:
             messages.error(request, "O campo de pesquisa não pode estar vazio.")
@@ -103,10 +110,10 @@ def editar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
     if request.method == "POST":
-        paciente.nome = request.POST["nome"].strip()
-        paciente.idade = request.POST["idade"]
-        paciente.email = request.POST["email"]
-        paciente.telefone = request.POST["telefone"]
+        paciente.nome = request.POST.get("nome").strip()
+        paciente.idade = request.POST.get("idade")
+        paciente.email = request.POST.get("email")
+        paciente.telefone = request.POST.get("telefone")
     
         dados = {
             "paciente": paciente,
@@ -150,10 +157,10 @@ def cadastrar_paciente(request):
     paciente = Paciente()
     
     if request.method == "POST":
-        paciente.nome = request.POST["nome"].strip()
-        paciente.idade = request.POST["idade"]
-        paciente.email = request.POST["email"]
-        paciente.telefone = request.POST["telefone"]
+        paciente.nome = request.POST.get("nome").strip()
+        paciente.idade = request.POST.get("idade")
+        paciente.email = request.POST.get("email")
+        paciente.telefone = request.POST.get("telefone")
         
         dados = {
             "nome": paciente.nome,
@@ -164,17 +171,17 @@ def cadastrar_paciente(request):
         
         if not paciente.nome or paciente.nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
-            return render(request, "core/cadastrar.html", dados)
+            return render(request, "core/cadastrar_paciente.html", dados)
         
         if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
-            return render(request, "core/cadastrar.html", dados)
+            return render(request, "core/cadastrar_paciente.html", dados)
         
         try:
             validate_email(paciente.email)
         except ValidationError:
             messages.error(request, "O campo email deve ser um endereço de email válido.")
-            return render(request, "core/cadastrar.html", dados)
+            return render(request, "core/cadastrar_paciente.html", dados)
         
         paciente.save()
         
