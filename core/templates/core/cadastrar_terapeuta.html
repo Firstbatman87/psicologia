@@ -26,6 +26,11 @@
         {% endif %}
 
         <button type="submit">Cadastrar</button>
+
+        <p>
+            Já tem uma conta?
+            <a href="{% url "login" %}">Entrar</a>
+        </p>
     </form>
 
 {% endblock %}

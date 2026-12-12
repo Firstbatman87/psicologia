@@ -18,8 +18,8 @@ class Paciente(models.Model):
     
 class Terapeuta(models.Model):
     usuario = models.OneToOneField(
-        User, 
-        on_delete=models.CASCADE, 
+        User,
+        on_delete=models.CASCADE,
         related_name="terapeuta"
     )
     
@@ -36,8 +36,8 @@ class Vinculo(models.Model):
     )
     
     paciente = models.ForeignKey(
-        Paciente, 
-        on_delete=models.CASCADE, 
+        Paciente,
+        on_delete=models.CASCADE,
         related_name="vinculos"
     )
     

@@ -8,6 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import login
 from django.db import IntegrityError, transaction
 from .models import Paciente, Terapeuta
+from django.contrib.auth import authenticate
 
 def cadastrar_terapeuta(request):
     if request.method == "POST":
@@ -31,11 +32,11 @@ def cadastrar_terapeuta(request):
 
         if not senha or not confirmar_senha:
             messages.error(request, "Preencha os dois campos de senha.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
 
         if senha != confirmar_senha:
             messages.error(request, "As senhas não coincidem.")
-            return render(request, "core/cadastrar_terapeuta.html")
+            return render(request, "core/cadastrar_terapeuta.html", dados)
         
         try:
             validate_email(email)
@@ -72,15 +73,42 @@ def cadastrar_terapeuta(request):
             messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
             return render(request, "core/cadastrar_terapeuta.html", dados)
         
-        messages.success(request, "Conta de terapeuta criada com sucesso!")
-        return redirect("inicio")
+        usuario = authenticate(
+            request,
+            username=email,
+            password=senha,
+        )
+        
+        if usuario is not None:
+            messages.success(request, "Conta de terapeuta criada com sucesso!")
+            login(request, usuario)
+            return redirect("inicio")
     
     return render(request, "core/cadastrar_terapeuta.html")
 
+def entrar(request):
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        senha = request.POST.get("senha", "")
+
+        usuario = authenticate(
+            request,
+            username=email,
+            password=senha,
+        )
+
+        if usuario is not None:
+            login(request, usuario)
+            return redirect("inicio")
+
+        messages.error(request, "E-mail ou senha incorretos.")
+
+    return render(request, "core/login.html")
+
 def inicio(request):
-    paciente = Paciente.objects.filter(id=2)
+    nome = request.user.first_name
     
-    return render(request, "core/inicio.html", {"pessoa": paciente})
+    return render(request, "core/inicio.html", {"nome": nome})
 
 def pacientes(request):
     pacientes = Paciente.objects.all()
