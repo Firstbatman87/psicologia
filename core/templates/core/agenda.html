@@ -12,6 +12,7 @@
                 {{ atendimento.horario }}
             </p>
         {% endfor %}
+        <a href="{% url "agendar_atendimento" %}">Agendar novo atendimento</a>
     {% else %}
         <p>Você não possui atendimentos agendados.</p>
     {% endif %}

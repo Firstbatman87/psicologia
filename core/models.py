@@ -67,8 +67,8 @@ class Atendimento(models.Model):
         related_name="atendimentos"
     )
     
-    data = models.CharField()
-    horario = models.CharField()
+    data = models.DateField()
+    horario = models.TimeField()
     duracao = models.PositiveIntegerField(default=60)
     
     status = models.CharField(

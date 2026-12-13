@@ -344,7 +344,6 @@ def agendar_atendimento(request):
             
         if not duracao.isdigit() or int(duracao) <= 0:
             messages.error(request, "Informe uma duração válida.")
-
             return render(request, "core/agendar_atendimento.html", {
                 "pacientes": pacientes
             })
@@ -368,7 +367,7 @@ def agendar_atendimento(request):
         for atendimento in atendimentos_existentes:
             inicio_existente = datetime.combine(
                 atendimento.data,
-                atendimento.horario
+                atendimento.horario,
             )
 
             fim_existente = inicio_existente + timedelta(

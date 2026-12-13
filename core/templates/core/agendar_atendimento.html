@@ -7,7 +7,7 @@
         {% csrf_token %}
 
         <label for="paciente">Paciente:</label>
-        <select name="paciente" id="paciente">
+        <select name="paciente" id="paciente" required>
             <option value="">Selecione um paciente</option>
 
             {% for paciente in pacientes %}
@@ -24,6 +24,12 @@
         <label for="duracao">Duração (minutos):</label>
         <input type="number" name="duracao" id="duracao" value="60" min="1" required>
 
-<button type="submit">Agendar atendimento</button>
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <button type="submit">Agendar atendimento</button>
     </form>
 {% endblock %}
