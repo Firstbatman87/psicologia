@@ -107,6 +107,7 @@ def entrar(request):
 
     return render(request, "core/login.html")
 
+@login_required(login_url="login")
 def sair(request):
     if request.method == "POST":
         logout(request)
@@ -139,6 +140,7 @@ def pacientes(request):
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
 
+@login_required(login_url="login")
 def procurar(request):
     if request.method == "GET":
         termo = request.GET.get("search").strip()
@@ -156,6 +158,7 @@ def procurar(request):
     
     return redirect("pacientes")
 
+@login_required(login_url="login")
 def editar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
@@ -193,16 +196,17 @@ def editar_paciente(request, id):
     
     return render(request, "core/editar_paciente.html", {"paciente": paciente})
 
+@login_required(login_url="login")
 def deletar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
     if request.method == "POST":
         paciente.delete()
-        
         return redirect("pacientes")
     
     return render(request, "core/confirmar_exclusao.html", {"paciente": paciente})
 
+@login_required(login_url="login")
 def cadastrar_paciente(request):
     paciente = Paciente()
     
