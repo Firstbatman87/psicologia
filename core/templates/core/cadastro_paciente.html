@@ -1,0 +1,35 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+    <h1>Cadastro de paciente</h1>
+    <p>Crie sua conta para acessar suas atividades e informações.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="nome">Nome:</label>
+        <input type="text" name="nome" id="nome" required>
+
+        <label for="idade">Idade:</label>
+        <input type="number" name="idade" id="idade" min="1" required>
+
+        <label for="email">E-mail:</label>
+        <input type="email" name="email" id="email" required>
+
+        <label for="senha">Senha:</label>
+        <input type="password" name="senha" id="senha" required>
+
+        <label for="confirmar_senha">Confirmar senha:</label>
+        <input type="password" name="confirmar_senha" id="confirmar_senha" required>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <button type="submit">Criar conta</button>
+    </form>
+
+{% endblock %}

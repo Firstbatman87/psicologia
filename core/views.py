@@ -12,6 +12,9 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
+def escolher_cadastro(request):
+    return render(request, "core/escolher_cadastro.html")
+
 def cadastrar_terapeuta(request):
     if request.method == "POST":
         nome = (request.POST.get("nome") or "").strip()
@@ -26,36 +29,36 @@ def cadastrar_terapeuta(request):
         
         if not nome:
             messages.error(request, "O nome é obrigatório.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
 
         if not email:
             messages.error(request, "O e-mail é obrigatório.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
 
         if not senha or not confirmar_senha:
             messages.error(request, "Preencha os dois campos de senha.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
 
         if senha != confirmar_senha:
             messages.error(request, "As senhas não coincidem.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
         
         try:
             validate_email(email)
         except ValidationError:
             messages.error(request, "Informe um e-mail válido.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
             
         if User.objects.filter(email__iexact=email).exists():
             messages.error(request, "Este e-mail já está cadastrado.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
         
         try:
             validate_password(senha)
         except ValidationError as erros:
             for erro in erros:
                 messages.error(request, erro)
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
         
         try:
             with transaction.atomic():
@@ -73,7 +76,7 @@ def cadastrar_terapeuta(request):
                 
         except IntegrityError:
             messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
-            return render(request, "core/cadastrar_terapeuta.html", dados)
+            return render(request, "core/cadastro_terapeuta.html", dados)
         
         usuario = authenticate(
             request,
@@ -82,11 +85,86 @@ def cadastrar_terapeuta(request):
         )
         
         if usuario is not None:
-            messages.success(request, "Conta de terapeuta criada com sucesso!")
+            messages.success(request, "Conta criada com sucesso!")
             login(request, usuario)
             return redirect("inicio")
     
-    return render(request, "core/cadastrar_terapeuta.html")
+    return render(request, "core/cadastro_terapeuta.html")
+
+def cadastro_paciente(request):
+    if request.method == "POST":
+        nome = (request.POST.get("nome") or "").strip()
+        idade = request.POST.get("idade", "").strip()
+        email = (request.POST.get("email") or "").strip().lower()
+        senha = request.POST.get("senha") or ""
+        confirmar_senha = request.POST.get("confirmar_senha")
+            
+        dados = {
+            "nome": nome,
+            "email": email
+        }
+            
+        if not nome or not idade or not email or not senha or not confirmar_senha:
+            messages.error(request, "Preencha todos os campos.")
+            return render(request, "core/cadastrar_paciente_conta.html")
+        
+        if not idade.isdigit() or int(idade) <= 0:
+            messages.error(request, "Digite uma idade válida.")
+            return render(request, "core/cadastrar_paciente_conta.html")
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Digite um e-mail válido.")
+            return render(request, "core/cadastrar_paciente_conta.html")
+            
+        if User.objects.filter(email__iexact=email).exists():
+            messages.error(request, "Este e-mail já está cadastrado.")
+            return render(request, "core/cadastro_terapeuta.html", dados)
+        
+        if senha != confirmar_senha:
+            messages.error(request, "As senhas não coincidem.")
+            return render(request, "core/cadastro_terapeuta.html", dados)
+        
+        try:
+            validate_password(senha)
+        except ValidationError as erro:
+            for mensagem in erro.messages:
+                messages.error(request, mensagem)
+            return render(request, "core/cadastro_terapeuta.html", dados)
+        
+        try:
+            with transaction.atomic():
+                usuario = User.objects.create_user(
+                    username=email,
+                    email=email,
+                    password=senha,
+                    first_name=nome
+                )
+                
+                Paciente.objects.create(
+                    usuario=usuario,
+                    nome=nome,
+                    idade=int(idade),
+                    email=email,
+                )
+                
+        except IntegrityError:
+            messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
+            return render(request, "core/cadastro_terapeuta.html", dados)
+            
+        usuario = authenticate(
+            request,
+            username=email,
+            password=senha,
+        )
+            
+        if usuario is not None:
+            messages.success(request, "Conta criada com sucesso!")
+            login(request, usuario)
+            return redirect("inicio")
+    
+    return render(request, "core/cadastro_paciente.html")
 
 def entrar(request):
     if request.method == "POST":
@@ -122,6 +200,11 @@ def inicio(request):
     if usuario.is_superuser:
         tipo = "admin"
         
+        return render(request, "core/inicio.html", {
+            "nome": usuario.first_name,
+            "tipo": tipo
+        })
+        
     elif hasattr(usuario, "terapeuta"):
         tipo = "terapeuta"
         
@@ -132,8 +215,19 @@ def inicio(request):
             vinculos__ativo=True,
         ).count()
         
+        return render(request, "core/inicio.html", {
+            "nome": usuario.first_name,
+            "tipo": tipo,
+            "total": total_pacientes,
+        })
+        
     elif hasattr(usuario, "paciente"):
         tipo = "paciente"
+        
+        return render(request, "core/inicio.html", {
+            "nome": usuario.first_name,
+            "tipo": tipo,
+        })
 
     else:
         tipo = "indefinido"
@@ -146,6 +240,9 @@ def inicio(request):
 
 @login_required(login_url="login")
 def pacientes(request):
+    if not hasattr(request.user, "terapeuta"):
+        return redirect("inicio")
+    
     terapeuta = request.user.terapeuta
     
     pacientes = Paciente.objects.filter(
