@@ -53,3 +53,32 @@ class Vinculo(models.Model):
                 name="paciente_apenas_um_vinculo_ativo"
             )
         ]
+        
+class Atendimento(models.Model):
+    terapeuta = models.ForeignKey(
+        Terapeuta,
+        on_delete=models.CASCADE,
+        related_name="atendimentos"
+    )
+    
+    paciente = models.ForeignKey(
+        Paciente,
+        on_delete=models.CASCADE,
+        related_name="atendimentos"
+    )
+    
+    data = models.CharField()
+    horario = models.CharField()
+    duracao = models.PositiveIntegerField(default=60)
+    
+    status = models.CharField(
+        max_length=20,
+        default="agendado",
+        choices= [
+            ("agendado", "Agendado"),
+            ("realizado", "Realizado"),
+            ("cancelado", "Cancelado"),
+        ]
+    )
+    
+    criado_em = models.DateTimeField(auto_now_add=True)
