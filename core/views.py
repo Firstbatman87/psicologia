@@ -427,8 +427,6 @@ def cadastrar_paciente(request):
                 paciente=paciente,
             )
         
-        paciente.save()
-        
         return redirect("pacientes")
     
     return render(request, "core/cadastrar_paciente.html")
