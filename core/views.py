@@ -11,6 +11,8 @@ from .models import Paciente, Terapeuta, Vinculo, Atendimento
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_time
+from datetime import datetime, timedelta
 
 def escolher_cadastro(request):
     return render(request, "core/escolher_cadastro.html")
@@ -318,7 +320,80 @@ def agendar_atendimento(request):
         vinculos__ativo=True,
     ).distinct()
     
-    return render(request, "core/agenda.html", {
+    if request.method == "POST":
+        paciente_id = request.POST.get("paciente")
+        data = request.POST.get("data")
+        horario = request.POST.get("horario")
+        duracao = request.POST.get("duracao")
+        
+        paciente = get_object_or_404(
+            Paciente,
+            id=paciente_id,
+            vinculos__terapeuta=terapeuta,
+            vinculos__ativo=True,
+        )
+        
+        data_obj = parse_date(data)
+        horario_obj = parse_time(horario)
+        
+        if data_obj is None or horario_obj is None:
+            messages.error(request, "Informe uma data e um horário válidos.")
+            return render(request, "core/agendar_atendimento.html", {
+                "pacientes": pacientes
+            })
+            
+        if not duracao.isdigit() or int(duracao) <= 0:
+            messages.error(request, "Informe uma duração válida.")
+
+            return render(request, "core/agendar_atendimento.html", {
+                "pacientes": pacientes
+            })
+        
+        if not paciente_id or not data or not horario or not duracao:
+            messages.error(request, "Preencha todos os campos.")
+            return render(request, "core/agendar_atendimento.html", {
+                "pacientes": pacientes,
+            })
+            
+        inicio_novo = datetime.combine(data_obj, horario_obj)
+        fim_novo = inicio_novo + timedelta(minutes=int(duracao))
+
+        atendimentos_existentes = Atendimento.objects.filter(
+            data=data_obj,
+            status="agendado"
+        ).filter(
+            Q(terapeuta=terapeuta) | Q(paciente=paciente)
+        )
+
+        for atendimento in atendimentos_existentes:
+            inicio_existente = datetime.combine(
+                atendimento.data,
+                atendimento.horario
+            )
+
+            fim_existente = inicio_existente + timedelta(
+                minutes=atendimento.duracao
+            )
+
+            if inicio_novo < fim_existente and fim_novo > inicio_existente:
+                messages.error(request, "Já existe um atendimento nesse horário.")
+                return render(request, "core/agendar_atendimento.html", {
+                    "pacientes": pacientes
+                })
+                
+        Atendimento.objects.create(
+            terapeuta=terapeuta,
+            paciente=paciente,
+            data=data_obj,
+            horario=horario_obj,
+            duracao=int(duracao),
+            status="agendado"
+        )
+
+        messages.success(request, "Atendimento agendado com sucesso!")
+        return redirect("agenda")
+    
+    return render(request, "core/agendar_atendimento.html", {
         "pacientes": pacientes,
     })
 
