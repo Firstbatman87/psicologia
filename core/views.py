@@ -6,9 +6,11 @@ from django.db.models import Q
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import login
+from django.contrib.auth import logout
 from django.db import IntegrityError, transaction
 from .models import Paciente, Terapeuta
 from django.contrib.auth import authenticate
+from django.contrib.auth.decorators import login_required
 
 def cadastrar_terapeuta(request):
     if request.method == "POST":
@@ -105,11 +107,31 @@ def entrar(request):
 
     return render(request, "core/login.html")
 
-def inicio(request):
-    nome = request.user.first_name
-    
-    return render(request, "core/inicio.html", {"nome": nome})
+def sair(request):
+    if request.method == "GET":
+        logout(request)
+        return redirect("login")
 
+@login_required(login_url="login")
+def inicio(request):
+    usuario = request.user
+    
+    if usuario.is_superuser:
+        tipo = "admin"
+    elif hasattr(usuario, "terapeuta"):
+        tipo = "terapeuta"
+        
+    elif hasattr(usuario, "paciente"):
+        tipo = "paciente"
+    else:
+        tipo = "indefinido"
+        
+    return render(request, "core/inicio.html", {
+        "nome": usuario.first_name,
+        "tipo": tipo,
+        })
+
+@login_required(login_url="login")
 def pacientes(request):
     pacientes = Paciente.objects.all()
     
