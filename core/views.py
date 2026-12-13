@@ -2,7 +2,7 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import login
@@ -11,6 +11,7 @@ from django.db import IntegrityError, transaction
 from .models import Paciente, Terapeuta, Vinculo
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
+
 
 def cadastrar_terapeuta(request):
     if request.method == "POST":
@@ -125,6 +126,13 @@ def inicio(request):
     elif hasattr(usuario, "terapeuta"):
         tipo = "terapeuta"
         
+        terapeuta = usuario.terapeuta
+        
+        total_pacientes = Paciente.objects.filter(
+            vinculos__terapeuta=terapeuta,
+            vinculos__ativo=True,
+        ).count()
+        
     elif hasattr(usuario, "paciente"):
         tipo = "paciente"
 
@@ -134,6 +142,7 @@ def inicio(request):
     return render(request, "core/inicio.html", {
         "nome": usuario.first_name,
         "tipo": tipo,
+        "total": total_pacientes,
         })
 
 @login_required(login_url="login")
