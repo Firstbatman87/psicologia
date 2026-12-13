@@ -50,6 +50,17 @@ def cadastrar_terapeuta(request):
             return render(request, "core/cadastro_terapeuta.html", dados)
             
         if User.objects.filter(email__iexact=email).exists():
+            usuario = authenticate(
+                request,
+                username=email,
+                password=senha,
+            )
+            
+            if usuario is not None:
+                messages.success(request, "Entrando na conta.")
+                login(request, usuario)
+                return redirect("inicio")
+            
             messages.error(request, "Este e-mail já está cadastrado.")
             return render(request, "core/cadastro_terapeuta.html", dados)
         
@@ -119,19 +130,30 @@ def cadastro_paciente(request):
             return render(request, "core/cadastrar_paciente_conta.html")
             
         if User.objects.filter(email__iexact=email).exists():
+            usuario = authenticate(
+                request,
+                username=email,
+                password=senha,
+            )
+            
+            if usuario is not None:
+                messages.success(request, "Entrando na conta.")
+                login(request, usuario)
+                return redirect("inicio")
+            
             messages.error(request, "Este e-mail já está cadastrado.")
-            return render(request, "core/cadastro_terapeuta.html", dados)
+            return render(request, "core/cadastro_paciente.html", dados)
         
         if senha != confirmar_senha:
             messages.error(request, "As senhas não coincidem.")
-            return render(request, "core/cadastro_terapeuta.html", dados)
+            return render(request, "core/cadastro_paciente.html", dados)
         
         try:
             validate_password(senha)
         except ValidationError as erro:
             for mensagem in erro.messages:
                 messages.error(request, mensagem)
-            return render(request, "core/cadastro_terapeuta.html", dados)
+            return render(request, "core/cadastro_paciente.html", dados)
         
         try:
             with transaction.atomic():
@@ -151,7 +173,7 @@ def cadastro_paciente(request):
                 
         except IntegrityError:
             messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
-            return render(request, "core/cadastro_terapeuta.html", dados)
+            return render(request, "core/cadastro_paciente.html", dados)
             
         usuario = authenticate(
             request,

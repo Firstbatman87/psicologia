@@ -9,13 +9,13 @@
         {% csrf_token %}
 
         <label for="nome">Nome:</label>
-        <input type="text" name="nome" id="nome" required>
+        <input type="text" name="nome" id="nome" value="{{ nome }}" required>
 
         <label for="idade">Idade:</label>
-        <input type="number" name="idade" id="idade" min="1" required>
+        <input type="number" name="idade" id="idade" min="1" value="{{ idade }}" required>
 
         <label for="email">E-mail:</label>
-        <input type="email" name="email" id="email" required>
+        <input type="email" name="email" id="email" value="{{ email }}" required>
 
         <label for="senha">Senha:</label>
         <input type="password" name="senha" id="senha" required>
