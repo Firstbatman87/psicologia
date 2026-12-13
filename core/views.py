@@ -108,9 +108,11 @@ def entrar(request):
     return render(request, "core/login.html")
 
 def sair(request):
-    if request.method == "GET":
+    if request.method == "POST":
         logout(request)
         return redirect("login")
+    
+    return redirect("inicio")
 
 @login_required(login_url="login")
 def inicio(request):

@@ -10,5 +10,5 @@ urlpatterns = [
     path("pacientes/procurar/", views.procurar, name="procurar"),
     path("cadastrar/terapeuta/", views.cadastrar_terapeuta, name="cadastrar_terapeuta"),
     path("login/", views.entrar, name="login"),
-    path("sair/", views.sair, name="sair")
+    path("sair/", views.sair, name="sair"),
 ]

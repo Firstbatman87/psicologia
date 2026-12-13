@@ -2,7 +2,10 @@
 
 {% block conteudo %}
 
-<a href="{% url "sair" %}" method="GET">Sair da conta</a>
+<form action="{% url "sair" %}" method="post">
+  {% csrf_token %}
+  <button type="submit">Sair da conta</button>
+</form>
 
 <h1>Olá, {{ nome|title }}!</h1>
 
