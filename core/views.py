@@ -5,13 +5,12 @@ from django.contrib import messages
 from django.db.models import Q, Count
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth import login
-from django.contrib.auth import logout
+from django.contrib.auth import login, logout
 from django.db import IntegrityError, transaction
 from .models import Paciente, Terapeuta, Vinculo
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
-
+from django.utils import timezone
 
 def cadastrar_terapeuta(request):
     if request.method == "POST":
@@ -244,8 +243,17 @@ def deletar_paciente(request, id):
         messages.error(request, "Apenas terapeutas podem deletar pacientes.")
         return redirect("inicio")
     
+    vinculo = get_object_or_404(
+        Vinculo,
+        paciente_id=id,
+        terapeuta=request.user.terapeuta,
+        ativo=True
+    )
+    
     if request.method == "POST":
-        paciente.delete()
+        vinculo.ativo=False
+        vinculo.encerrado_em=timezone.now()
+        vinculo.save()
         return redirect("pacientes")
     
     return render(request, "core/confirmar_exclusao.html", {"paciente": paciente})
