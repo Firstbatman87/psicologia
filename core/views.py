@@ -8,7 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import login
 from django.contrib.auth import logout
 from django.db import IntegrityError, transaction
-from .models import Paciente, Terapeuta
+from .models import Paciente, Terapeuta, Vinculo
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
 
@@ -121,11 +121,13 @@ def inicio(request):
     
     if usuario.is_superuser:
         tipo = "admin"
+        
     elif hasattr(usuario, "terapeuta"):
         tipo = "terapeuta"
         
     elif hasattr(usuario, "paciente"):
         tipo = "paciente"
+
     else:
         tipo = "indefinido"
         
@@ -136,7 +138,12 @@ def inicio(request):
 
 @login_required(login_url="login")
 def pacientes(request):
-    pacientes = Paciente.objects.all()
+    terapeuta = request.user.terapeuta
+    
+    pacientes = Paciente.objects.filter(
+        vinculos__terapeuta=terapeuta,
+        vinculos__ativo=True
+    )
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
 
@@ -161,6 +168,10 @@ def procurar(request):
 @login_required(login_url="login")
 def editar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
+    
+    if not hasattr(request.user, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem cadastrar pacientes.")
+        return redirect("inicio")
     
     if request.method == "POST":
         paciente.nome = request.POST.get("nome").strip()
@@ -200,6 +211,10 @@ def editar_paciente(request, id):
 def deletar_paciente(request, id):
     paciente = Paciente.objects.get(id=id)
     
+    if not hasattr(request.user, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem cadastrar pacientes.")
+        return redirect("inicio")
+    
     if request.method == "POST":
         paciente.delete()
         return redirect("pacientes")
@@ -210,32 +225,51 @@ def deletar_paciente(request, id):
 def cadastrar_paciente(request):
     paciente = Paciente()
     
+    if not hasattr(request.user, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem cadastrar pacientes.")
+        return redirect("inicio")
+    
     if request.method == "POST":
-        paciente.nome = request.POST.get("nome").strip()
-        paciente.idade = request.POST.get("idade")
-        paciente.email = request.POST.get("email")
-        paciente.telefone = request.POST.get("telefone")
+        nome = request.POST.get("nome").strip()
+        idade = request.POST.get("idade")
+        email = request.POST.get("email")
+        telefone = request.POST.get("telefone")
         
         dados = {
-            "nome": paciente.nome,
-            "idade": paciente.idade,
-            "email": paciente.email,
-            "telefone": paciente.telefone
+            "nome": nome,
+            "idade": idade,
+            "email": email,
+            "telefone": telefone
         }
         
-        if not paciente.nome or paciente.nome.isnumeric():
+        if not nome or nome.isnumeric():
             messages.error(request, "O campo nome é obrigatório.")
             return render(request, "core/cadastrar_paciente.html", dados)
         
-        if not paciente.idade.isdigit() or int(paciente.idade) <= 0:
+        if not idade.isdigit() or int(idade) <= 0:
             messages.error(request, "O campo idade deve ser um número positivo.")
             return render(request, "core/cadastrar_paciente.html", dados)
         
         try:
-            validate_email(paciente.email)
+            validate_email(email)
         except ValidationError:
             messages.error(request, "O campo email deve ser um endereço de email válido.")
             return render(request, "core/cadastrar_paciente.html", dados)
+        
+        terapeuta = request.user.terapeuta
+        
+        with transaction.atomic():
+            paciente = Paciente.objects.create(
+                nome=nome,
+                idade=idade,
+                email=email,
+                telefone=telefone,
+            )
+            
+            vinculo = Vinculo.objects.create(
+                terapeuta=terapeuta,
+                paciente=paciente,
+            )
         
         paciente.save()
         
