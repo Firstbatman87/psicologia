@@ -302,6 +302,25 @@ def agenda(request):
     return render(request, "core/agenda.html", {
         "atendimentos": atendimentos
     })
+    
+@login_required(login_url="login")
+def agendar_atendimento(request):
+    usuario = request.user
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem agendar atendimentos.")
+        return redirect("agenda")
+    
+    terapeuta = usuario.terapeuta
+    
+    pacientes = Paciente.objects.filter(
+        vinculos__terapeuta=terapeuta,
+        vinculos__ativo=True,
+    ).distinct()
+    
+    return render(request, "core/agenda.html", {
+        "pacientes": pacientes,
+    })
 
 @login_required(login_url="login")
 def procurar(request):
