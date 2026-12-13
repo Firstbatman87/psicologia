@@ -1,6 +1,6 @@
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib import messages
 from django.db.models import Q
 from django.contrib.auth.models import User
@@ -152,11 +152,21 @@ def procurar(request):
     if request.method == "GET":
         termo = request.GET.get("search").strip()
         
+        if not hasattr(request.user, "terapeuta"):
+            messages.error(request, "Apenas terapeutas podem pesquisar pacientes.")
+            return redirect("inicio")
+        
         if not termo:
             messages.error(request, "O campo de pesquisa não pode estar vazio.")
             return redirect("pacientes")
         
-        pacientes = Paciente.objects.filter(Q(nome__icontains=termo) | Q(email__icontains=termo) | Q(telefone__icontains=termo))
+        pacientes = Paciente.objects.filter(
+            Q(nome__icontains=termo) | 
+            Q(email__icontains=termo) | 
+            Q(telefone__icontains=termo),
+            vinculos__terapeuta=request.user.terapeuta,
+            vinculos__ativo=True
+        ).distinct()
         
         if not pacientes.exists():
             messages.info(request, "Nenhum paciente encontrado com o termo pesquisado.")
@@ -167,10 +177,15 @@ def procurar(request):
 
 @login_required(login_url="login")
 def editar_paciente(request, id):
-    paciente = Paciente.objects.get(id=id)
+    paciente = get_object_or_404(
+        Paciente,
+        id=id,
+        vinculos__terapeuta=request.user.terapeuta,
+        vinculos__ativo=True,
+    )
     
     if not hasattr(request.user, "terapeuta"):
-        messages.error(request, "Apenas terapeutas podem cadastrar pacientes.")
+        messages.error(request, "Apenas terapeutas podem editar pacientes.")
         return redirect("inicio")
     
     if request.method == "POST":
@@ -209,10 +224,15 @@ def editar_paciente(request, id):
 
 @login_required(login_url="login")
 def deletar_paciente(request, id):
-    paciente = Paciente.objects.get(id=id)
+    paciente = get_object_or_404(
+        Paciente,
+        id=id,
+        vinculos__terapeuta=request.user.terapeuta,
+        vinculos__ativo=True
+    )
     
     if not hasattr(request.user, "terapeuta"):
-        messages.error(request, "Apenas terapeutas podem cadastrar pacientes.")
+        messages.error(request, "Apenas terapeutas podem deletar pacientes.")
         return redirect("inicio")
     
     if request.method == "POST":
