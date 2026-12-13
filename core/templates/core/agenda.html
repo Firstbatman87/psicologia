@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+    <h1>Minha agenda</h1>
+
+    {% if atendimentos %}
+        {% for atendimento in atendimentos %}
+            <p>
+                {{ atendimento.paciente.nome }} —
+                {{ atendimento.data }} —
+                {{ atendimento.horario }}
+            </p>
+        {% endfor %}
+    {% else %}
+        <p>Você não possui atendimentos agendados.</p>
+    {% endif %}
+
+{% endblock %}

@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import login, logout
 from django.db import IntegrityError, transaction
-from .models import Paciente, Terapeuta, Vinculo
+from .models import Paciente, Terapeuta, Vinculo, Atendimento
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -273,6 +273,35 @@ def pacientes(request):
     )
     
     return render(request, "core/pacientes.html", {'pacientes': pacientes})
+
+@login_required(login_url="login")
+def agenda(request):
+    usuario = request.user
+    
+    if hasattr(usuario, "terapeuta"):
+        terapeuta = usuario.terapeuta
+        
+        atendimentos = Atendimento.objects.filter(
+            terapeuta=terapeuta,
+            paciente__vinculos__terapeuta=terapeuta,
+            paciente__vinculos__ativo=True,
+        ).distinct()
+        
+    elif hasattr(usuario, "paciente"):
+        paciente = usuario.paciente
+        
+        atendimentos = Atendimento.objects.filter(
+            paciente=paciente,
+            terapeuta__vinculos__paciente=paciente,
+            terapeuta__vinculos__ativo=True,
+        ).distinct()
+        
+    else:
+        atendimentos = Atendimento.objects.none()
+        
+    return render(request, "core/agenda.html", {
+        "atendimentos": atendimentos
+    })
 
 @login_required(login_url="login")
 def procurar(request):
