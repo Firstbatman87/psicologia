@@ -395,6 +395,33 @@ def agendar_atendimento(request):
     return render(request, "core/agendar_atendimento.html", {
         "pacientes": pacientes,
     })
+    
+@login_required(login_url="login")
+def cancelar_atendimento(request, id):
+    usuario = request.user
+    
+    if request.method != "POST":
+        return redirect("agenda")
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem cancelar atendimentos.")
+        return redirect("agenda")
+        
+    atendimento = get_object_or_404(
+        Atendimento,
+        id=id,
+        terapeuta=usuario.terapeuta,
+    )
+        
+    if atendimento.status != "agendado":
+        messages.error(request, "Esse atendimento não pode ser cancelado.")
+        return redirect("agenda")
+        
+    atendimento.status = "cancelado"
+    atendimento.save()
+        
+    messages.success(request, "Atendimento cancelado com sucesso.")
+    return redirect("agenda")
 
 @login_required(login_url="login")
 def procurar(request):
