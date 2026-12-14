@@ -12,38 +12,31 @@
                     <th>Data</th>
                     <th>Horário</th>
                     <th>Status</th>
-                    <th colspan="2">Ações</th>
+                    <th colspan="3">Ações</th>
                 </tr>
             </thead>
             <tbody>
                 {% for atendimento in atendimentos %}
-                <tr>
-                    <td>{{ atendimento.paciente.nome }}</td>
-                    <td>{{ atendimento.data }}</td>
-                    <td>{{ atendimento.horario }}</td>
-                    <td>{{ atendimento.status }}</td>
-                    <td>
-                        <form action="{% url "cancelar_atendimento" id=atendimento.id %}" method="post">
-                            {% csrf_token %}
-                            <button type="submit">Cancelar</button>
-                        </form>
-                    </td>
-                    {% endfor %}
-                </tr>
+                    <tr>
+                        <td>{{ atendimento.paciente.nome|title }}</td>
+                        <td>{{ atendimento.data }}</td>
+                        <td>{{ atendimento.horario }}</td>
+                        <td>{{ atendimento.status }}</td>
+                        <td><a href="{% url "editar_atendimento" id=atendimento.id %}">Editar</a></td>
+                        <td>
+                            <form action="{% url "cancelar_atendimento" id=atendimento.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit">Cancelar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
             </tbody>
         </table>
+        <a href="{% url "agendar_atendimento" %}">Agendar novo atendimento</a>
     {% else %}
         <p>Você não possui atendimentos agendados.</p>
+        <a href="{% url "agendar_atendimento" %}">Agendar atendimento</a>
     {% endif %}
 
 {% endblock %}
-
-
-{% for atendimento in atendimentos %}
-            <p>
-                {{ atendimento.paciente.nome }} —
-                {{ atendimento.data }} —
-                {{ atendimento.horario }}
-            </p>
-        {% endfor %}
-        <a href="{% url "agendar_atendimento" %}">Agendar novo atendimento</a>

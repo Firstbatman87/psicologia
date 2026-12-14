@@ -400,29 +400,128 @@ def agendar_atendimento(request):
 def cancelar_atendimento(request, id):
     usuario = request.user
     
-    if request.method != "POST":
-        return redirect("agenda")
-    
     if not hasattr(usuario, "terapeuta"):
         messages.error(request, "Apenas terapeutas podem cancelar atendimentos.")
         return redirect("agenda")
-        
-    atendimento = get_object_or_404(
-        Atendimento,
-        id=id,
-        terapeuta=usuario.terapeuta,
-    )
-        
-    if atendimento.status != "agendado":
-        messages.error(request, "Esse atendimento não pode ser cancelado.")
+    
+    if request.method == "POST":
+        atendimento = get_object_or_404(
+            Atendimento,
+            id=id,
+            terapeuta=usuario.terapeuta,
+        )
+            
+        if atendimento.status != "agendado":
+            messages.error(request, "Esse atendimento não pode ser cancelado.")
+            return redirect("agenda")
+            
+        atendimento.status = "cancelado"
+        atendimento.save()
+            
+        messages.success(request, "Atendimento cancelado com sucesso.")
         return redirect("agenda")
-        
-    atendimento.status = "cancelado"
-    atendimento.save()
-        
-    messages.success(request, "Atendimento cancelado com sucesso.")
+    
     return redirect("agenda")
 
+@login_required(login_url="login")
+def editar_atendimento(request, id):
+    usuario = request.user
+        
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem agendar atendimentos.")
+        return redirect("agenda")
+        
+    terapeuta = usuario.terapeuta
+        
+    paciente = get_object_or_404(
+        Paciente,
+        atendimentos=id,
+        vinculos__terapeuta=terapeuta,
+        vinculos__ativo=True,
+    )
+        
+    if request.method == "POST":
+        paciente_id = request.POST.get("paciente")
+        data = request.POST.get("data")
+        horario = request.POST.get("horario")
+        duracao = request.POST.get("duracao")
+            
+        paciente = get_object_or_404(
+            Paciente,
+            id=paciente_id,
+            vinculos__terapeuta=terapeuta,
+            vinculos__ativo=True,
+        )
+            
+        data_obj = parse_date(data)
+        horario_obj = parse_time(horario)
+            
+        if data_obj is None or horario_obj is None:
+            messages.error(request, "Informe uma data e um horário válidos.")
+            return render(request, "core/editar_atendimento.html", {
+                "paciente": paciente
+            })
+                
+        if not duracao.isdigit() or int(duracao) <= 0:
+            messages.error(request, "Informe uma duração válida.")
+            return render(request, "core/editar_atendimento.html", {
+                "paciente": paciente
+            })
+            
+        if not data or not horario or not duracao:
+            messages.error(request, "Preencha todos os campos.")
+            return render(request, "core/editar_atendimento.html", {
+                "paciente": paciente,
+            })
+                
+        inicio_novo = datetime.combine(data_obj, horario_obj)
+        fim_novo = inicio_novo + timedelta(minutes=int(duracao))
+    
+        atendimentos_existentes = Atendimento.objects.filter(
+            data=data_obj,
+            status="agendado"
+        ).filter(
+            Q(terapeuta=terapeuta) | Q(paciente=paciente)
+        )
+    
+        for atendimento in atendimentos_existentes:
+            inicio_existente = datetime.combine(
+                atendimento.data,
+                atendimento.horario,
+            )
+    
+            fim_existente = inicio_existente + timedelta(
+                minutes=atendimento.duracao
+            )
+    
+            if inicio_novo < fim_existente and fim_novo > inicio_existente:
+                messages.error(request, "Já existe um atendimento nesse horário.")
+                return render(request, "core/editar_atendimento.html", {
+                    "paciente": paciente
+                })
+                
+        atendimento = get_object_or_404(
+            Atendimento,
+            id=id,
+            terapeuta=usuario.terapeuta,
+        )
+            
+        atendimento.terapeuta = terapeuta
+        atendimento.paciente = paciente
+        atendimento.data = data_obj
+        atendimento.horario = horario_obj
+        atendimento.duracao = int(duracao)
+        atendimento.status = "agendado"
+            
+        atendimento.save()
+    
+        messages.success(request, "Atendimento editado com sucesso!")
+        return redirect("agenda")
+        
+    return render(request, "core/editar_atendimento.html", {
+        "paciente": paciente,
+    }) 
+    
 @login_required(login_url="login")
 def procurar(request):
     if request.method == "GET":
@@ -528,8 +627,6 @@ def deletar_paciente(request, id):
 
 @login_required(login_url="login")
 def cadastrar_paciente(request):
-    paciente = Paciente()
-    
     if not hasattr(request.user, "terapeuta"):
         messages.error(request, "Apenas terapeutas podem cadastrar pacientes.")
         return redirect("inicio")

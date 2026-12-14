@@ -1,0 +1,31 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+    <h1>Editar atendimento</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label for="paciente">Paciente:</label>
+        <select name="paciente" id="paciente" required>
+            <option value="{{ paciente.id }}">{{ paciente.nome }}</option>
+        </select>
+
+        <label for="data">Data:</label>
+        <input type="date" name="data" id="data" required>
+
+        <label for="horario">Horário:</label>
+        <input type="time" name="horario" id="horario" required>
+
+        <label for="duracao">Duração (minutos):</label>
+        <input type="number" name="duracao" id="duracao" value="60" min="1" required>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <button type="submit">Editar atendimento</button>
+    </form>
+{% endblock %}
