@@ -397,33 +397,6 @@ def agendar_atendimento(request):
     })
     
 @login_required(login_url="login")
-def cancelar_atendimento(request, id):
-    usuario = request.user
-    
-    if not hasattr(usuario, "terapeuta"):
-        messages.error(request, "Apenas terapeutas podem cancelar atendimentos.")
-        return redirect("agenda")
-    
-    if request.method == "POST":
-        atendimento = get_object_or_404(
-            Atendimento,
-            id=id,
-            terapeuta=usuario.terapeuta,
-        )
-            
-        if atendimento.status != "agendado":
-            messages.error(request, "Esse atendimento não pode ser cancelado.")
-            return redirect("agenda")
-            
-        atendimento.status = "cancelado"
-        atendimento.save()
-            
-        messages.success(request, "Atendimento cancelado com sucesso.")
-        return redirect("agenda")
-    
-    return redirect("agenda")
-
-@login_required(login_url="login")
 def editar_atendimento(request, id):
     usuario = request.user
         
@@ -523,13 +496,68 @@ def editar_atendimento(request, id):
     }) 
     
 @login_required(login_url="login")
+def realizado_atendimento(request, id):
+    usuario = request.user
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem realizar atendimentos.")
+        return redirect("agenda")
+    
+    if request.method == "POST":
+        atendimento = get_object_or_404(
+            Atendimento,
+            id=id,
+            terapeuta=usuario.terapeuta,
+        )
+            
+        if atendimento.status == "realizado" or atendimento.status == "cancelado":
+            messages.error(request, "Esse atendimento não pode ser realizado.")
+            return redirect("agenda")
+            
+        atendimento.status = "realizado"
+        atendimento.save()
+            
+        messages.success(request, "Atendimento realizado com sucesso.")
+        return redirect("agenda")
+    
+    return redirect("agenda")
+    
+@login_required(login_url="login")
+def cancelar_atendimento(request, id):
+    usuario = request.user
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem cancelar atendimentos.")
+        return redirect("agenda")
+    
+    if request.method == "POST":
+        atendimento = get_object_or_404(
+            Atendimento,
+            id=id,
+            terapeuta=usuario.terapeuta,
+        )
+            
+        if atendimento.status == "cancelado" or atendimento.status == "realizado":
+            messages.error(request, "Esse atendimento não pode ser cancelado.")
+            return redirect("agenda")
+            
+        atendimento.status = "cancelado"
+        atendimento.save()
+            
+        messages.success(request, "Atendimento cancelado com sucesso.")
+        return redirect("agenda")
+    
+    return redirect("agenda")
+
+    
+@login_required(login_url="login")
 def procurar(request):
+    if not hasattr(request.user, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem pesquisar pacientes.")
+        return redirect("inicio")
+    
     if request.method == "GET":
         termo = request.GET.get("search").strip()
-        
-        if not hasattr(request.user, "terapeuta"):
-            messages.error(request, "Apenas terapeutas podem pesquisar pacientes.")
-            return redirect("inicio")
         
         if not termo:
             messages.error(request, "O campo de pesquisa não pode estar vazio.")

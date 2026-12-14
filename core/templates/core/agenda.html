@@ -21,8 +21,17 @@
                         <td>{{ atendimento.paciente.nome|title }}</td>
                         <td>{{ atendimento.data }}</td>
                         <td>{{ atendimento.horario }}</td>
-                        <td>{{ atendimento.status }}</td>
+                        <td>{{ atendimento.status|capfirst }}</td>
+
                         <td><a href="{% url "editar_atendimento" id=atendimento.id %}">Editar</a></td>
+
+                        <td>
+                            <form action="{% url "atendimento_realizado" id=atendimento.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit">Realizado</button>
+                            </form>
+                        </td>
+
                         <td>
                             <form action="{% url "cancelar_atendimento" id=atendimento.id %}" method="post">
                                 {% csrf_token %}
@@ -33,7 +42,15 @@
                 {% endfor %}
             </tbody>
         </table>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
         <a href="{% url "agendar_atendimento" %}">Agendar novo atendimento</a>
+        
     {% else %}
         <p>Você não possui atendimentos agendados.</p>
         <a href="{% url "agendar_atendimento" %}">Agendar atendimento</a>
