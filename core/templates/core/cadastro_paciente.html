@@ -8,6 +8,14 @@
     <form method="POST">
         {% csrf_token %}
 
+        <label for="terapeuta">Terapeuta:</label>
+        <select name="terapeuta" id="terapeuta">
+            <option value="">Selecione um terapeuta</option>
+            {% for terapeuta in terapeutas %}
+                <option value="{{ terapeuta.id }}">{{ terapeuta.nome }}</option>
+            {% endfor %}
+        </select>
+
         <label for="nome">Nome:</label>
         <input type="text" name="nome" id="nome" value="{{ nome }}" required>
 

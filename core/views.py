@@ -105,31 +105,36 @@ def cadastrar_terapeuta(request):
     return render(request, "core/cadastro_terapeuta.html")
 
 def cadastro_paciente(request):
+    terapeutas = Terapeuta.objects.all()
+    
     if request.method == "POST":
         nome = (request.POST.get("nome") or "").strip()
         idade = request.POST.get("idade", "").strip()
         email = (request.POST.get("email") or "").strip().lower()
+        terapeuta = request.POST.get("terapeuta")
         senha = request.POST.get("senha") or ""
         confirmar_senha = request.POST.get("confirmar_senha")
-            
+        
         dados = {
             "nome": nome,
-            "email": email
+            "email": email,
+            "idade": idade,
+            "terapeutas": terapeutas,
         }
             
-        if not nome or not idade or not email or not senha or not confirmar_senha:
+        if not terapeuta or not nome or not idade or not email or not senha or not confirmar_senha:
             messages.error(request, "Preencha todos os campos.")
-            return render(request, "core/cadastrar_paciente_conta.html")
+            return render(request, "core/cadastro_paciente.html", dados)
         
         if not idade.isdigit() or int(idade) <= 0:
             messages.error(request, "Digite uma idade válida.")
-            return render(request, "core/cadastrar_paciente_conta.html")
+            return render(request, "core/cadastro_paciente.html", dados)
 
         try:
             validate_email(email)
         except ValidationError:
             messages.error(request, "Digite um e-mail válido.")
-            return render(request, "core/cadastrar_paciente_conta.html")
+            return render(request, "core/cadastro_paciente.html", dados)
             
         if User.objects.filter(email__iexact=email).exists():
             usuario = authenticate(
@@ -159,6 +164,8 @@ def cadastro_paciente(request):
         
         try:
             with transaction.atomic():
+                terapeuta_obj = Terapeuta.objects.get(id=terapeuta)
+                
                 usuario = User.objects.create_user(
                     username=email,
                     email=email,
@@ -166,15 +173,23 @@ def cadastro_paciente(request):
                     first_name=nome
                 )
                 
-                Paciente.objects.create(
+                paciente = Paciente.objects.create(
                     usuario=usuario,
                     nome=nome,
                     idade=int(idade),
                     email=email,
                 )
                 
+                vinculos = Vinculo.objects.create(
+                    terapeuta=terapeuta_obj,
+                    paciente=paciente,
+                )
+                
         except IntegrityError:
             messages.error(request, "Não foi possível criar a conta. Verifique os dados.")
+            return render(request, "core/cadastro_paciente.html", dados)
+        except ValueError:
+            messages.error(request, "Selecione um terapeuta.")
             return render(request, "core/cadastro_paciente.html", dados)
             
         usuario = authenticate(
@@ -188,7 +203,7 @@ def cadastro_paciente(request):
             login(request, usuario)
             return redirect("inicio")
     
-    return render(request, "core/cadastro_paciente.html")
+    return render(request, "core/cadastro_paciente.html", {"terapeutas": terapeutas})
 
 def entrar(request):
     if request.method == "POST":
@@ -401,7 +416,7 @@ def editar_atendimento(request, id):
     usuario = request.user
         
     if not hasattr(usuario, "terapeuta"):
-        messages.error(request, "Apenas terapeutas podem agendar atendimentos.")
+        messages.error(request, "Apenas terapeutas podem editar atendimentos.")
         return redirect("agenda")
         
     terapeuta = usuario.terapeuta
@@ -587,6 +602,8 @@ def editar_paciente(request, id):
         vinculos__ativo=True,
     )
     
+    usuario = User.objects.get(email=paciente.email)
+    
     if not hasattr(request.user, "terapeuta"):
         messages.error(request, "Apenas terapeutas podem editar pacientes.")
         return redirect("inicio")
@@ -620,6 +637,8 @@ def editar_paciente(request, id):
             return render(request, "core/editar_paciente.html", dados)
         
         paciente.save()
+        usuario.first_name = paciente.nome
+        usuario.save()
         
         return redirect("pacientes")
     
@@ -691,7 +710,7 @@ def cadastrar_paciente(request):
         with transaction.atomic():
             paciente = Paciente.objects.create(
                 nome=nome,
-                idade=idade,
+                idade=int(idade),
                 email=email,
                 telefone=telefone,
             )
