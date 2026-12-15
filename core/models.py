@@ -6,8 +6,8 @@ from django.db.models import Q
 
 class Paciente(models.Model):
     usuario = models.OneToOneField(
-        User, on_delete=models.SET_NULL, 
-        null=True, blank=True, 
+        User,
+        on_delete=models.CASCADE,
         related_name="paciente"
     )
     

@@ -5,8 +5,8 @@
     <h1>Excluir paciente</h1>
 
     <p>
-        Tem certeza de que deseja excluir
-        {{ paciente.nome }}?
+        Tem certeza de que deseja desvincular  
+        {{ paciente.nome }} da sua conta?
     </p>
 
     <form method="POST">
@@ -18,7 +18,7 @@
             {% endfor %}
         {% endif %}
 
-        <button type="submit">Sim, excluir {{ paciente.nome }}</button>
+        <button type="submit">Sim, desvincular {{ paciente.nome }}</button>
     </form>
 
     <a href="{% url 'pacientes' %}">Cancelar</a>

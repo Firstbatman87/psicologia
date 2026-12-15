@@ -611,14 +611,12 @@ def editar_paciente(request, id):
     if request.method == "POST":
         paciente.nome = request.POST.get("nome").strip()
         paciente.idade = request.POST.get("idade")
-        paciente.email = request.POST.get("email")
         paciente.telefone = request.POST.get("telefone")
     
         dados = {
             "paciente": paciente,
             "nome": paciente.nome,
             "idade": paciente.idade,
-            "email": paciente.email,
             "telefone": paciente.telefone
         }
         
@@ -630,12 +628,6 @@ def editar_paciente(request, id):
             messages.error(request, "O campo idade deve ser um número positivo.")
             return render(request, "core/editar_paciente.html", dados)
         
-        try:
-            validate_email(paciente.email)
-        except ValidationError:
-            messages.error(request, "O campo email deve ser um endereço de email válido.")
-            return render(request, "core/editar_paciente.html", dados)
-        
         paciente.save()
         usuario.first_name = paciente.nome
         usuario.save()
@@ -645,7 +637,7 @@ def editar_paciente(request, id):
     return render(request, "core/editar_paciente.html", {"paciente": paciente})
 
 @login_required(login_url="login")
-def deletar_paciente(request, id):
+def desvincular(request, id):
     paciente = get_object_or_404(
         Paciente,
         id=id,
@@ -670,7 +662,7 @@ def deletar_paciente(request, id):
         vinculo.save()
         return redirect("pacientes")
     
-    return render(request, "core/confirmar_exclusao.html", {"paciente": paciente})
+    return render(request, "core/confirmar_desvinculo.html", {"paciente": paciente})
 
 @login_required(login_url="login")
 def cadastrar_paciente(request):

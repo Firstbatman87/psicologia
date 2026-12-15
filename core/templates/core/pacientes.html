@@ -45,7 +45,7 @@
                 <td>{{ paciente.email }}</td>
                 <td>{{ paciente.telefone }}</td>
                 <td><a href="{% url "editar_paciente" id=paciente.id %}">Editar</a></td>
-                <td><a href="{% url 'deletar_paciente' id=paciente.id %}">Deletar</a></td>
+                <td><a href="{% url 'desvincular' id=paciente.id %}">Desvincular</a></td>
             </tr>
             {% empty %}
             <tr>
