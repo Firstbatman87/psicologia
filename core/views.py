@@ -265,22 +265,25 @@ def inicio(request):
 
         hoje = timezone.localdate()
 
-        atendimento = Atendimento.objects.filter(
-            paciente=paciente,
-            status="agendado",
-            data__gte=hoje,
-        ).order_by("data", "horario").first()
-
         terapeuta = Terapeuta.objects.filter(
             vinculos__paciente=paciente,
             vinculos__ativo=True,
         ).first()
 
+        atendimento = Atendimento.objects.filter(
+            paciente=paciente,
+            status="agendado",
+            data__gte=hoje,
+            terapeuta__vinculos__paciente=paciente,
+            terapeuta__vinculos__ativo=True,
+        ).order_by("data", "horario").first()
+        
         dados = {
             "tipo": "paciente",
             "terapeuta": terapeuta,
             "paciente": paciente,
-            "proximo_atendimento": atendimento,
+            "atendimento": atendimento,
+            "nome": paciente.nome,
         }
         
         return render(request, "core/inicio.html", dados)
