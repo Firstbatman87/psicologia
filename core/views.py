@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import login, logout
 from django.db import IntegrityError, transaction
-from .models import Paciente, Terapeuta, Vinculo, Atendimento
+from .models import Paciente, Terapeuta, Vinculo, Atendimento, Atividade
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -303,13 +303,17 @@ def pacientes(request):
         return redirect("inicio")
     
     terapeuta = request.user.terapeuta
+    tipo = "terapeuta"
     
     pacientes = Paciente.objects.filter(
         vinculos__terapeuta=terapeuta,
         vinculos__ativo=True
     )
     
-    return render(request, "core/pacientes.html", {'pacientes': pacientes})
+    return render(request, "core/pacientes.html", {
+        'pacientes': pacientes,
+        "tipo": tipo,
+        })
 
 @login_required(login_url="login")
 def agenda(request):
@@ -317,6 +321,7 @@ def agenda(request):
     
     if hasattr(usuario, "terapeuta"):
         terapeuta = usuario.terapeuta
+        tipo = "terapeuta"
         
         atendimentos = Atendimento.objects.filter(
             terapeuta=terapeuta,
@@ -326,6 +331,7 @@ def agenda(request):
         
     elif hasattr(usuario, "paciente"):
         paciente = usuario.paciente
+        tipo = "paciente"
         
         atendimentos = Atendimento.objects.filter(
             paciente=paciente,
@@ -335,9 +341,11 @@ def agenda(request):
         
     else:
         atendimentos = Atendimento.objects.none()
+        tipo = "admin"
         
     return render(request, "core/agenda.html", {
-        "atendimentos": atendimentos
+        "atendimentos": atendimentos,
+        "tipo": tipo,
     })
     
 @login_required(login_url="login")
@@ -736,3 +744,36 @@ def cadastrar_paciente(request):
         return redirect("pacientes")
     
     return render(request, "core/cadastrar_paciente.html")
+
+@login_required(login_url="login")
+def atividades(request):
+    usuario = request.user
+    
+    if hasattr(usuario, "terapeuta"):
+        terapeuta = usuario.terapeuta
+        tipo = "terapeuta"
+        
+        atividades = Atividade.objects.filter(
+            terapeuta=terapeuta,
+            paciente__vinculos__terapeuta=terapeuta,
+            paciente__vinculos__ativo=True,
+        )
+        
+    elif hasattr(usuario, "paciente"):
+        paciente = usuario.paciente
+        tipo = "paciente"
+        
+        atividades = Atividade.objects.filter(
+            paciente=paciente,
+            terapeuta__vinculos__paciente=paciente,
+            terapeuta__vinculos__ativo=True,
+        )
+        
+    else:
+        atividades = Atividade.objects.none()
+        tipo = "admin"
+        
+    return render(request, "core/atividades.html", {
+        "atividades": atividades,
+        "tipo": tipo,
+    })

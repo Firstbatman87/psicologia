@@ -12,7 +12,10 @@
                     <th>Data</th>
                     <th>Horário</th>
                     <th>Status</th>
-                    <th colspan="3">Ações</th>
+                    {% if tipo == "terapeuta" %}
+                        <th colspan="3">Ações</th>
+                    {% else %}
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -22,22 +25,25 @@
                         <td>{{ atendimento.data }}</td>
                         <td>{{ atendimento.horario }}</td>
                         <td>{{ atendimento.status|capfirst }}</td>
+                        {% if tipo == "terapeuta" %}
 
-                        <td><a href="{% url "editar_atendimento" id=atendimento.id %}">Editar</a></td>
+                            <td><a href="{% url "editar_atendimento" id=atendimento.id %}">Editar</a></td>
 
-                        <td>
-                            <form action="{% url "atendimento_realizado" id=atendimento.id %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit">Realizado</button>
-                            </form>
-                        </td>
+                            <td>
+                                <form action="{% url "atendimento_realizado" id=atendimento.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit">Realizado</button>
+                                </form>
+                            </td>
 
-                        <td>
-                            <form action="{% url "cancelar_atendimento" id=atendimento.id %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit">Cancelar</button>
-                            </form>
-                        </td>
+                            <td>
+                                <form action="{% url "cancelar_atendimento" id=atendimento.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit">Cancelar</button>
+                                </form>
+                            </td>
+                        {% else %}
+                        {% endif %}
                     </tr>
                 {% endfor %}
             </tbody>
@@ -48,12 +54,18 @@
                 <p>{{ message }}</p>
             {% endfor %}
         {% endif %}
-
-        <a href="{% url "agendar_atendimento" %}">Agendar novo atendimento</a>
+        
+        {% if tipo == "terapeuta" %}
+            <a href="{% url "agendar_atendimento" %}">Agendar novo atendimento</a>
+        {% else %}
+        {% endif %}
         
     {% else %}
         <p>Você não possui atendimentos agendados.</p>
-        <a href="{% url "agendar_atendimento" %}">Agendar atendimento</a>
+        {% if tipo == "terapeuta" %}
+            <a href="{% url "agendar_atendimento" %}">Agendar atendimento</a>
+        {% else %}
+        {% endif %}
     {% endif %}
 
 {% endblock %}

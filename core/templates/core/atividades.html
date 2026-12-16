@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+<h1>Atividades</h1>
+
+{% if atividades %}
+    {% for atividade in atividades %}
+        <p>{{ atividade.titulo }}</p>
+        <p>{{ atividade.descricao }}</p>
+        <p>Criada: {{ atividade.data_criacao }}</p>
+        <p>Prazo: {{ atividade.prazo }}</p>
+        {% if atividade.data_conclusa %}
+            <p>Concluída em: {{ atividade.data_conclusao }}</p>
+        {% else %}
+            <p>Não concluída.</p>
+        {% endif %}
+        <p>Status: {{ atividade.status }}</p>
+    {% endfor %}
+{% else %}
+    <p>Sem atividades.</p>
+{% endif %}
+
+{% if tipo == "terapeuta" %}
+    <a href="{% url "cadastrar_atividade" %}">Criar atividade</a>
+{% else %}
+{% endif %}
+
+{% endblock %}
