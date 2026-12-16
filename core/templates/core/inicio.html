@@ -14,11 +14,28 @@
 
 {% elif tipo == "terapeuta" %}
     <p>Painel do terapeuta</p>
-
     <p>Total de pacientes: {{ total }}</p>
 
 {% elif tipo == "paciente" %}
     <p>Painel do paciente</p>
+
+    {% if proximo_atendimento %}
+        {% if terapeuta %}
+            <h2>Próximo atendimento</h2>
+            <p>{{ proximo_atendimento.data }}</p>
+            <p>{{ proximo_atendimento.horario }}</p>
+            <p>{{ terapeuta.nome }}</p>
+
+        {% else %}
+            <h2>Próximo atendimento</h2>
+            <p>{{ proximo_atendimento.data }}</p>
+            <p>{{ proximo_atendimento.horario }}</p>
+            <p>Nenhum terapeuta vinculado.</p>
+        {% endif %}
+
+    {% else %}
+        <p>Você não tem nenhum atendimento agendado.</p>
+    {% endif %}
 
 {% else %}
     <p>Perfil não identificado.</p>

@@ -261,12 +261,29 @@ def inicio(request):
         })
         
     elif hasattr(usuario, "paciente"):
-        tipo = "paciente"
+        paciente = usuario.paciente
+
+        hoje = timezone.localdate()
+
+        atendimento = Atendimento.objects.filter(
+            paciente=paciente,
+            status="agendado",
+            data__gte=hoje,
+        ).order_by("data", "horario").first()
+
+        terapeuta = Terapeuta.objects.filter(
+            vinculos__paciente=paciente,
+            vinculos__ativo=True,
+        ).first()
+
+        dados = {
+            "tipo": "paciente",
+            "terapeuta": terapeuta,
+            "paciente": paciente,
+            "proximo_atendimento": atendimento,
+        }
         
-        return render(request, "core/inicio.html", {
-            "nome": usuario.first_name,
-            "tipo": tipo,
-        })
+        return render(request, "core/inicio.html", dados)
 
     else:
         tipo = "indefinido"
@@ -421,12 +438,13 @@ def editar_atendimento(request, id):
         
     terapeuta = usuario.terapeuta
         
-    paciente = get_object_or_404(
-        Paciente,
-        atendimentos=id,
-        vinculos__terapeuta=terapeuta,
-        vinculos__ativo=True,
+    atendimento = get_object_or_404(
+        Atendimento,
+        id=id,
+        terapeuta=terapeuta,
     )
+
+    paciente = atendimento.paciente
         
     if request.method == "POST":
         paciente_id = request.POST.get("paciente")
@@ -470,7 +488,7 @@ def editar_atendimento(request, id):
             status="agendado"
         ).filter(
             Q(terapeuta=terapeuta) | Q(paciente=paciente)
-        )
+        ).exclude(id=id)
     
         for atendimento in atendimentos_existentes:
             inicio_existente = datetime.combine(
