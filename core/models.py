@@ -8,6 +8,8 @@ class Paciente(models.Model):
     usuario = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name="paciente"
     )
     
@@ -82,3 +84,31 @@ class Atendimento(models.Model):
     )
     
     criado_em = models.DateTimeField(auto_now_add=True)
+    
+class Atividade(models.Model):
+    terapeuta = models.ForeignKey(
+        Terapeuta,
+        on_delete=models.CASCADE,
+        related_name="atividades"
+    )
+    
+    paciente = models.ForeignKey(
+        Paciente,
+        on_delete=models.CASCADE,
+        related_name="atividades"
+    )
+    
+    titulo = models.CharField(max_length=150)
+    descricao = models.TextField()
+    data_criacao = models.DateTimeField(auto_now_add=True)
+    prazo = models.DateField(blank=True, null=True)
+    data_conclusao = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        default="pendente",
+        choices= [
+            ("pendente", "Pendente"),
+            ("concluída", "Concluída"),
+            ("cancelada", "Cancelada"),
+        ]
+    )
