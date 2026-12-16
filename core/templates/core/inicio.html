@@ -20,19 +20,9 @@
     <p>Painel do paciente</p>
 
     {% if atendimento %}
-        {% if terapeuta %}
             <h2>Próximo atendimento</h2>
             <p><strong>Data: </strong>{{ atendimento.data }}</p>
             <p><strong>Horário: </strong>{{ atendimento.horario }}</p>
-            <p><strong>Terapeuta: </strong>{{ terapeuta.nome }}</p>
-
-        {% else %}
-            <h2>Próximo atendimento</h2>
-            <p><strong>Data: </strong>{{ atendimento.data }}</p>
-            <p><strong>Horário: </strong>{{ atendimento.horario }}</p>
-            <p><strong>Terapeuta: </strong>Nenhum terapeuta vinculado.</p>
-        {% endif %}
-
     {% else %}
         <p>Você não tem um atendimento próximo.</p>
     {% endif %}
