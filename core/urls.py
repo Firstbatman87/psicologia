@@ -19,4 +19,5 @@ urlpatterns = [
     path("editar/atendimento/<int:id>", views.editar_atendimento, name="editar_atendimento"),
     path("realizado/atendimento/<int:id>", views.realizado_atendimento, name="atendimento_realizado"),
     path("atividades/", views.atividades, name="atividades"),
+    path("cadastrar/atividade", views.cadastrar_atividade, name="cadastrar_atividade"),
 ]

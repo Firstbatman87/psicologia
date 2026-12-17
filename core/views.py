@@ -264,6 +264,7 @@ def inicio(request):
         paciente = usuario.paciente
 
         hoje = timezone.localdate()
+        hora_hoje = timezone.localtime()
 
         terapeuta = Terapeuta.objects.filter(
             vinculos__paciente=paciente,
@@ -273,6 +274,7 @@ def inicio(request):
         atendimento = Atendimento.objects.filter(
             paciente=paciente,
             status="agendado",
+            horario__gte=hora_hoje,
             data__gte=hoje,
             terapeuta__vinculos__paciente=paciente,
             terapeuta__vinculos__ativo=True,
@@ -776,4 +778,68 @@ def atividades(request):
     return render(request, "core/atividades.html", {
         "atividades": atividades,
         "tipo": tipo,
+    })
+    
+@login_required(login_url="login")
+def cadastrar_atividade(request):
+    usuario = request.user
+
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem criar atividades.")
+        return redirect("inicio")
+
+    terapeuta = usuario.terapeuta
+
+    pacientes = Paciente.objects.filter(
+        vinculos__terapeuta=terapeuta,
+        vinculos__ativo=True,
+    )
+
+    if request.method == "POST":
+        paciente_id = request.POST.get("paciente")
+        titulo = request.POST.get("titulo", "").strip()
+        descricao = request.POST.get("descricao", "").strip()
+        prazo = request.POST.get("prazo", "").strip()
+        print("PRAZO RECEBIDO:", repr(prazo))
+
+        dados = {
+            "paciente": paciente_id,
+            "titulo": titulo,
+            "descricao": descricao,
+            "prazo": prazo,
+            "pacientes": pacientes,
+        }
+
+        if not paciente_id or not titulo or not descricao:
+            messages.error(request, "Preencha todos os campos.")
+            return render(request, "core/cadastrar_atividade.html", dados)
+
+        paciente_obj = get_object_or_404(
+            Paciente,
+            id=paciente_id,
+            vinculos__terapeuta=terapeuta,
+            vinculos__ativo=True,
+        )
+
+        if prazo:
+            prazo_obj = parse_date(prazo)
+
+            if prazo_obj is None:
+                messages.error(request, "Informe uma data válida.")
+                return render(request, "core/cadastrar_atividade.html", dados)
+        else:
+            prazo_obj = None
+
+        Atividade.objects.create(
+            terapeuta=terapeuta,
+            paciente=paciente_obj,
+            titulo=titulo,
+            descricao=descricao,
+            prazo=prazo_obj,
+        )
+
+        return redirect("atividades")
+
+    return render(request, "core/cadastrar_atividade.html", {
+        "pacientes": pacientes,
     })
