@@ -40,12 +40,18 @@
                     {% csrf_token %}
                     <button type="submit">Concluir</button>
                 </form>
+                <form action="{% url "recusar_atividade" id=atividade.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Recusar</button>
+                </form>
             {% endif %}
         {% else %}
-            <form action="{% url "aguardar_atividade" id=atividade.id %}" method="post">
-                {% csrf_token %}
-                <button type="submit">Concluir</button>
-            </form>
+            {% if atividade.status == "pendente" or atividade.status == "recusada"%}
+                <form action="{% url "aguardar_atividade" id=atividade.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Concluir</button>
+                </form>
+            {% endif %}
         {% endif %}
     {% endfor %}
 {% else %}

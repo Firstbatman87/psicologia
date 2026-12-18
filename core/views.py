@@ -980,3 +980,25 @@ def concluir_atividade(request, id):
         atividade.save()
         
     return redirect("atividades")
+
+@login_required(login_url="login")
+def recusar_atividade(request, id):
+    usuario = request.user
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem recusar uma atividade")
+        return redirect("atividades")
+    
+    terapeuta = usuario.terapeuta
+    
+    if request.method == "POST":
+        atividade = get_object_or_404(
+            Atividade,
+            id=id,
+            terapeuta=terapeuta,
+        )
+    
+        atividade.status = "recusada"
+        atividade.save()
+        
+    return redirect("atividades")
