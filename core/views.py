@@ -931,3 +931,30 @@ def excluir_atividade(request, id):
         return redirect("atividades")
 
     return render(request, "core/excluir_atividade.html")
+
+@login_required(login_url="login")
+def aguardar_atividade(request, id):
+    usuario = request.user
+    
+    if not hasattr(usuario, "paciente"):
+        messages.error(request, "Apenas pacientes podem concluir uma atividade")
+        return redirect("atividades")
+    
+    paciente = usuario.paciente
+    
+    if request.method == "POST":
+        atividade = get_object_or_404(
+            Atividade,
+            id=id,
+            paciente=paciente,
+        )
+        
+        if atividade.status == "aguardando" or atividade.status == "concluída":
+            messages.error(request, "Você não pode concluir esta atividade.")
+            return redirect("atividades")
+    
+        atividade.status = "aguardando"
+        atividade.data_conclusao = timezone.now()
+        atividade.save()
+        
+    return redirect("atividades")

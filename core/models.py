@@ -109,6 +109,7 @@ class Atividade(models.Model):
         choices= [
             ("pendente", "Pendente"),
             ("concluída", "Concluída"),
-            ("cancelada", "Cancelada"),
+            ("recusada", "Recusada"),
+            ("aguardando", "Aguardando"),
         ]
     )

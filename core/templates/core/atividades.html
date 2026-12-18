@@ -4,6 +4,12 @@
 
 <h1>Atividades</h1>
 
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
 {% if atividades %}
     {% for atividade in atividades %}
         <h2>{{ atividade.titulo|capfirst }}</h2>
@@ -29,6 +35,11 @@
         {% if tipo == "terapeuta" %}
             <a href="{% url "editar_atividade" id=atividade.id %}">Editar</a>
             <a href="{% url "excluir_atividade" id=atividade.id %}">Excluir</a>
+        {% else %}
+            <form action="{% url "aguardar_atividade" id=atividade.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit">Concluir</button>
+            </form>
         {% endif %}
     {% endfor %}
 {% else %}

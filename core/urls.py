@@ -22,4 +22,5 @@ urlpatterns = [
     path("cadastrar/atividade/", views.cadastrar_atividade, name="cadastrar_atividade"),
     path("editar/atividade/<int:id>", views.editar_atividade, name="editar_atividade"),
     path("excluir/atividade/<int:id>", views.excluir_atividade, name="excluir_atividade"),
+    path("aguardar/atividade/<int:id>", views.aguardar_atividade, name="aguardar_atividade"),
 ]
