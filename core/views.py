@@ -329,7 +329,7 @@ def agenda(request):
             terapeuta=terapeuta,
             paciente__vinculos__terapeuta=terapeuta,
             paciente__vinculos__ativo=True,
-        ).distinct()
+        ).distinct().exclude(status="cancelado")
         
     elif hasattr(usuario, "paciente"):
         paciente = usuario.paciente
@@ -339,7 +339,7 @@ def agenda(request):
             paciente=paciente,
             terapeuta__vinculos__paciente=paciente,
             terapeuta__vinculos__ativo=True,
-        ).distinct()
+        ).distinct().exclude(status="cancelado")
         
     else:
         atendimentos = Atendimento.objects.none()
@@ -759,7 +759,7 @@ def atividades(request):
             terapeuta=terapeuta,
             paciente__vinculos__terapeuta=terapeuta,
             paciente__vinculos__ativo=True,
-        )
+        ).exclude(status="concluída")
         
     elif hasattr(usuario, "paciente"):
         paciente = usuario.paciente
@@ -769,7 +769,7 @@ def atividades(request):
             paciente=paciente,
             terapeuta__vinculos__paciente=paciente,
             terapeuta__vinculos__ativo=True,
-        )
+        ).exclude(status="concluída")
         
     else:
         atividades = Atividade.objects.none()
@@ -1002,3 +1002,39 @@ def recusar_atividade(request, id):
         atividade.save()
         
     return redirect("atividades")
+
+@login_required(login_url="login")
+def atividades_concluidas(request):
+    usuario = request.user
+    
+    if hasattr(usuario, "terapeuta"):
+        tipo = "terapeuta"
+        
+        atividades = Atividade.objects.filter(
+            terapeuta=usuario.terapeuta,
+            status="concluída",
+            paciente__vinculos__terapeuta=usuario.terapeuta,
+            paciente__vinculos__ativo=True,
+        )
+        
+        return render(request, "core/atividades_concluidas.html", {
+            "tipo": tipo,
+            "atividades": atividades,
+        })
+        
+    elif hasattr(usuario, "paciente"):
+        tipo = "paciente"
+        
+        atividades = Atividade.objects.filter(
+            paciente=usuario.paciente,
+            status="concluída",
+            terapeuta__vinculos__paciente=usuario.paciente,
+            terapeuta__vinculos__ativo=True,
+        )
+        
+        return render(request, "core/atividades_concluidas.html", {
+            "tipo": tipo,
+            "atividades": atividades,
+        })
+    
+    return redirect("atividades_concluidas")

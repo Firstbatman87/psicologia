@@ -1,0 +1,63 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+<h1>Atividades</h1>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+{% if atividades %}
+    {% for atividade in atividades %}
+        <h2>{{ atividade.titulo|capfirst }}</h2>
+        <p>{{ atividade.descricao|capfirst }}</p>
+        <p>Criada em: {{ atividade.data_criacao }}</p>
+        {% if atividade.prazo is None %}
+            <p>Sem prazo.</p>
+        {% else %}
+            <p>Prazo: {{ atividade.prazo }}</p>
+        {% endif %}
+        {% if atividade.data_conclusao %}
+            <p>Concluída em: {{ atividade.data_conclusao }}</p>
+        {% else %}
+            <p>Não concluída.</p>
+        {% endif %}
+        <p>Status: {{ atividade.status }}</p>
+        {% if tipo == "terapeuta" %}
+            <p>Para: {{ atividade.paciente.nome|title }}</p>
+        {% endif %}
+        {% if tipo == "terapeuta" %}
+            <a href="{% url "editar_atividade" id=atividade.id %}">Editar</a>
+            <a href="{% url "excluir_atividade" id=atividade.id %}">Excluir</a>
+            {% if atividade.status == "aguardando" %}
+                <form action="{% url "aprovar_atividade" id=atividade.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Aprovar</button>
+                </form>
+                <form action="{% url "recusar_atividade" id=atividade.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Recusar</button>
+                </form>
+            {% endif %}
+        {% else %}
+            {% if atividade.status == "pendente" or atividade.status == "recusada"%}
+                <form action="{% url "concluir_atividade" id=atividade.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Concluir</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+{% else %}
+    <p>Sem atividades.</p>
+{% endif %}
+
+{% if tipo == "terapeuta" %}
+    <a href="{% url "cadastrar_atividade" %}">Cadastrar atividade</a>
+{% else %}
+{% endif %}
+
+{% endblock %}
