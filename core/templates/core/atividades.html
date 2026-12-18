@@ -35,6 +35,12 @@
         {% if tipo == "terapeuta" %}
             <a href="{% url "editar_atividade" id=atividade.id %}">Editar</a>
             <a href="{% url "excluir_atividade" id=atividade.id %}">Excluir</a>
+            {% if atividade.status == "aguardando" %}
+                <form action="{% url "concluir_atividade" id=atividade.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Concluir</button>
+                </form>
+            {% endif %}
         {% else %}
             <form action="{% url "aguardar_atividade" id=atividade.id %}" method="post">
                 {% csrf_token %}

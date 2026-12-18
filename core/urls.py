@@ -23,4 +23,5 @@ urlpatterns = [
     path("editar/atividade/<int:id>", views.editar_atividade, name="editar_atividade"),
     path("excluir/atividade/<int:id>", views.excluir_atividade, name="excluir_atividade"),
     path("aguardar/atividade/<int:id>", views.aguardar_atividade, name="aguardar_atividade"),
+    path("concluir/atividade/<int:id>", views.concluir_atividade, name="concluir_atividade"),
 ]
