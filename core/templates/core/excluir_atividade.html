@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+
+{% block conteudo %}
+
+    <h1>Excluir atividade</h1>
+
+    <p>
+        Tem certeza de que deseja excluir a atividade?
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <button type="submit">Sim, excluir.</button>
+    </form>
+
+    <a href="{% url 'atividades' %}">Cancelar</a>
+
+{% endblock %}

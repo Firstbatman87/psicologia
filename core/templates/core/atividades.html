@@ -6,8 +6,8 @@
 
 {% if atividades %}
     {% for atividade in atividades %}
-        <h2>{{ atividade.titulo }}</h2>
-        <p>{{ atividade.descricao }}</p>
+        <h2>{{ atividade.titulo|capfirst }}</h2>
+        <p>{{ atividade.descricao|capfirst }}</p>
         <p>Criada em: {{ atividade.data_criacao }}</p>
 
         {% if atividade.prazo is None %}
@@ -24,7 +24,11 @@
 
         <p>Status: {{ atividade.status }}</p>
         {% if tipo == "terapeuta" %}
+            <p>Para: {{ atividade.paciente.nome|title }}</p>
+        {% endif %}
+        {% if tipo == "terapeuta" %}
             <a href="{% url "editar_atividade" id=atividade.id %}">Editar</a>
+            <a href="{% url "excluir_atividade" id=atividade.id %}">Excluir</a>
         {% endif %}
     {% endfor %}
 {% else %}

@@ -849,7 +849,7 @@ def editar_atividade(request, id):
     usuario = request.user
     
     if not hasattr(usuario, "terapeuta"):
-        messages.error(request, "Apenas terapeutas podem criar atividades.")
+        messages.error(request, "Apenas terapeutas podem editar atividades.")
         return redirect("inicio")
 
     terapeuta = usuario.terapeuta
@@ -910,3 +910,24 @@ def editar_atividade(request, id):
     return render(request, "core/editar_atividade.html", {
         "paciente": paciente,
     })
+    
+@login_required(login_url="login")
+def excluir_atividade(request, id):
+    usuario = request.user
+    
+    atividade = get_object_or_404(
+        Atividade,
+        id=id,
+        terapeuta=usuario.terapeuta,
+    )
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem excluir uma atividade")
+        return render(request, "core/atividades.html")
+    
+    if request.method == "POST":
+        atividade.delete()
+        messages.success(request, "Atividade excluida com sucesso!")
+        return redirect("atividades")
+
+    return render(request, "core/excluir_atividade.html")
