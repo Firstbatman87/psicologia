@@ -933,7 +933,7 @@ def excluir_atividade(request, id):
     return render(request, "core/excluir_atividade.html")
 
 @login_required(login_url="login")
-def aguardar_atividade(request, id):
+def concluir_atividade(request, id):
     usuario = request.user
     
     if not hasattr(usuario, "paciente"):
@@ -960,11 +960,11 @@ def aguardar_atividade(request, id):
     return redirect("atividades")
 
 @login_required(login_url="login")
-def concluir_atividade(request, id):
+def aprovar_atividade(request, id):
     usuario = request.user
     
     if not hasattr(usuario, "terapeuta"):
-        messages.error(request, "Apenas terapeutas podem concluir uma atividade")
+        messages.error(request, "Apenas terapeutas podem aprovar uma atividade")
         return redirect("atividades")
     
     terapeuta = usuario.terapeuta
