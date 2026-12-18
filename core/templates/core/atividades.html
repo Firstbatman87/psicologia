@@ -23,6 +23,9 @@
         {% endif %}
 
         <p>Status: {{ atividade.status }}</p>
+        {% if tipo == "terapeuta" %}
+            <a href="{% url "editar_atividade" id=atividade.id %}">Editar</a>
+        {% endif %}
     {% endfor %}
 {% else %}
     <p>Sem atividades.</p>

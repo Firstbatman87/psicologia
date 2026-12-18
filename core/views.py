@@ -843,3 +843,70 @@ def cadastrar_atividade(request):
     return render(request, "core/cadastrar_atividade.html", {
         "pacientes": pacientes,
     })
+    
+@login_required(login_url="login")
+def editar_atividade(request, id):
+    usuario = request.user
+    
+    if not hasattr(usuario, "terapeuta"):
+        messages.error(request, "Apenas terapeutas podem criar atividades.")
+        return redirect("inicio")
+
+    terapeuta = usuario.terapeuta
+
+    atividade = get_object_or_404(
+        Atividade,
+        id=id,
+        terapeuta=terapeuta,
+    )
+    
+    paciente = atividade.paciente
+
+    if request.method == "POST":
+        paciente_id = request.POST.get("paciente")
+        titulo = request.POST.get("titulo", "").strip()
+        descricao = request.POST.get("descricao", "").strip()
+        prazo = request.POST.get("prazo", "").strip()
+        print("PRAZO RECEBIDO:", repr(prazo))
+
+        dados = {
+            "paciente": paciente_id,
+            "titulo": titulo,
+            "descricao": descricao,
+            "prazo": prazo,
+        }
+
+        if not titulo or not descricao:
+            messages.error(request, "Preencha todos os campos.")
+            return render(request, "core/editar_atividade.html", dados)
+
+        paciente_obj = get_object_or_404(
+            Paciente,
+            id=paciente.id,
+            vinculos__terapeuta=terapeuta,
+            vinculos__ativo=True,
+        )
+
+        if prazo:
+            prazo_obj = parse_date(prazo)
+
+            if prazo_obj is None:
+                messages.error(request, "Informe uma data válida.")
+                return render(request, "core/editar_atividade.html", dados)
+        else:
+            prazo_obj = None
+        
+        atividade.terapeuta = terapeuta
+        atividade.paciente = paciente_obj
+        atividade.titulo = titulo
+        atividade.descricao = descricao
+        atividade.prazo = prazo_obj
+        
+        messages.success(request, "Atividade editada com sucesso!")
+        atividade.save()
+
+        return redirect("atividades")
+
+    return render(request, "core/editar_atividade.html", {
+        "paciente": paciente,
+    })
